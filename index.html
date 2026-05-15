@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SkillTN — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root[data-theme="light"] {
+    --bg:      #F7F5F0;
+    --bg2:     #EFECE5;
+    --surface: #FFFFFF;
+    --surface2:#F2EFE9;
+    --border:  #DDD9CF;
+    --border2: #C8C2B4;
+    --accent:  #1A4D6B;
+    --accent2: #C05C2E;
+    --accent-glow: rgba(26,77,107,0.10);
+    --text:    #16140F;
+    --text2:   #4A4438;
+    --muted:   #8C8070;
+    --success: #2E7D5A;
+    --error:   #B83232;
+    --gold:    #9B7A28;
+    --radius:  4px;
+    --shadow:  0 2px 24px rgba(22,20,15,0.10);
+  }
+  :root[data-theme="dark"] {
+    --bg:      #0F0E0B;
+    --bg2:     #161410;
+    --surface: #1C1A15;
+    --surface2:#222019;
+    --border:  #2C2920;
+    --border2: #3A3628;
+    --accent:  #5B93B8;
+    --accent2: #D4784A;
+    --accent-glow: rgba(91,147,184,0.12);
+    --text:    #EDE9DF;
+    --text2:   #A89E8C;
+    --muted:   #6A6050;
+    --success: #4CAF82;
+    --error:   #D96060;
+    --gold:    #C4A050;
+    --radius:  4px;
+    --shadow:  0 4px 40px rgba(0,0,0,0.5);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    transition: background 0.3s, color 0.3s;
+    position: relative;
+    padding: 80px 24px 48px;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 15% 50%, rgba(26,77,107,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 85% 20%, rgba(192,92,46,0.04) 0%, transparent 55%);
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 0; opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ── FIXED CONTROLS ── */
+  .theme-toggle {
+    position: fixed; top: 20px; right: 20px; z-index: 200;
+    width: 38px; height: 38px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+  .back-link {
+    position: fixed; top: 20px; left: 20px; z-index: 200;
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 0.82rem; font-weight: 600; color: var(--muted);
+    text-decoration: none; padding: 9px 14px;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); transition: all 0.2s;
+  }
+  .back-link:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ── CONTAINER ── */
+  .container { position: relative; z-index: 1; width: 100%; max-width: 460px; }
+
+  /* ── LOGO ── */
+  .logo { text-align: center; margin-bottom: 28px; }
+  .logo-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem; font-weight: 700;
+    color: var(--text); line-height: 1; margin-bottom: 6px;
+  }
+  .logo-mark em { font-style: italic; color: var(--accent); }
+  .logo-sub {
+    font-size: 0.76rem; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 30px 28px;
+    box-shadow: var(--shadow);
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display: grid; grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; margin-bottom: 22px;
+  }
+  .tab-btn {
+    padding: 11px; border: none; background: transparent;
+    color: var(--muted); cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.88rem;
+    transition: all 0.2s;
+  }
+  .tab-btn:first-child { border-right: 1px solid var(--border); }
+  .tab-btn.active { background: var(--accent); color: #fff; }
+  .tab-btn:not(.active):hover { background: var(--surface2); color: var(--text); }
+
+  /* ── ROLE PILLS ── */
+  .role-label {
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 10px; display: block;
+  }
+  .role-pills { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 22px; }
+  .role-pill {
+    padding: 10px 8px; text-align: center;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    cursor: pointer; font-size: 0.82rem; font-weight: 600;
+    font-family: 'DM Sans', sans-serif; color: var(--muted);
+    transition: all 0.2s; background: transparent;
+  }
+  .role-pill:hover { border-color: var(--border2); color: var(--text2); }
+  .role-pill.active { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+
+  /* ── FORM ── */
+  .form-group { margin-bottom: 14px; }
+
+  label {
+    display: block; font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 6px;
+  }
+
+  input, select {
+    width: 100%; padding: 11px 14px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 0.92rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none; appearance: none; -webkit-appearance: none;
+  }
+  input::placeholder { color: var(--muted); opacity: 0.6; }
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  input[readonly] { color: var(--muted); cursor: default; }
+
+  /* custom select arrow */
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '';
+    position: absolute; right: 13px; top: 50%;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid var(--muted);
+    pointer-events: none;
+  }
+  select option { background: var(--surface); color: var(--text); }
+
+  /* pw wrap */
+  .pw-wrap { position: relative; }
+  .pw-wrap input { padding-right: 44px; }
+  .eye-btn {
+    position: absolute; right: 12px; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    transition: color 0.2s; padding: 2px;
+  }
+  .eye-btn:hover { color: var(--accent); }
+
+  .hint { font-size: 0.75rem; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+  .hint.warn-hint {
+    color: var(--accent2); border-left: 2px solid var(--accent2);
+    padding-left: 8px; background: rgba(192,92,46,0.06);
+    padding: 6px 10px; border-radius: 0 var(--radius) var(--radius) 0;
+  }
+
+  /* ── PASSWORD STRENGTH ── */
+  .pw-strength { margin-top: 8px; }
+  .pw-strength-bars { display: flex; gap: 4px; margin-bottom: 5px; }
+  .pw-bar {
+    flex: 1; height: 3px; border-radius: 2px;
+    background: var(--border); transition: background 0.3s;
+  }
+  .pw-bar.weak   { background: var(--error); }
+  .pw-bar.fair   { background: var(--gold); }
+  .pw-bar.strong { background: var(--success); }
+  .pw-strength-label {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.5px; color: var(--muted);
+  }
+  .pw-strength-label.weak   { color: var(--error); }
+  .pw-strength-label.fair   { color: var(--gold); }
+  .pw-strength-label.strong { color: var(--success); }
+
+  /* ── SECTION SEPARATOR ── */
+  .section-sep {
+    display: flex; align-items: center; gap: 10px;
+    margin: 18px 0 14px;
+  }
+  .section-sep span {
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted); white-space: nowrap;
+  }
+  .section-sep::before, .section-sep::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ── DIVIDER ── */
+  .form-divider { height: 1px; background: var(--border); margin: 18px 0; }
+
+  /* ── BUTTON ── */
+  .btn {
+    width: 100%; padding: 13px;
+    background: var(--accent); border: none; border-radius: var(--radius);
+    color: #fff; font-family: 'DM Sans', sans-serif;
+    font-weight: 600; font-size: 0.92rem; letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn:hover { opacity: 0.88; transform: translateY(-1px); box-shadow: 0 6px 20px var(--accent-glow); }
+  .btn:active { transform: translateY(0); }
+
+  /* ── POPUP ── */
+  .popup-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 999; backdrop-filter: blur(6px);
+  }
+  .popup-overlay.hidden { display: none; }
+  .popup-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px 36px;
+    max-width: 360px; width: 90%; text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .popup-status {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+  }
+  .popup-status.ok   { background: rgba(46,125,90,0.1);  border: 1px solid rgba(46,125,90,0.3); }
+  .popup-status.err  { background: rgba(184,50,50,0.1);  border: 1px solid rgba(184,50,50,0.3); }
+  .popup-status.warn { background: rgba(155,122,40,0.1); border: 1px solid rgba(155,122,40,0.3); }
+  .popup-box h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; color: var(--text);
+  }
+  .popup-box p { color: var(--text2); font-size: 0.88rem; line-height: 1.65; }
+  .popup-close {
+    margin-top: 22px; padding: 10px 28px;
+    background: var(--accent); border: none; border-radius: var(--radius);
+    color: #fff; font-family: 'DM Sans', sans-serif;
+    font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: opacity 0.2s;
+  }
+  .popup-close:hover { opacity: 0.85; }
+
+  @media (max-width: 480px) {
+    body { padding: 70px 12px 32px; }
+    .card { padding: 24px 16px; }
+    .back-link span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Apply theme before paint -->
+<script>
+  (function() {
+    const t = localStorage.getItem('skilltn_theme') || 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+
+<a href="landing.html" class="back-link">
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+  <span>Back to SkillTN</span>
+</a>
+
+<button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+</button>
+
+<div class="container">
+  <div class="logo">
+    <div class="logo-mark">Skill<em>TN</em></div>
+    <div class="logo-sub">Tamil Nadu Skill Development</div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+      <button class="tab-btn" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <span class="role-label">I am a</span>
+    <div class="role-pills">
+      <button class="role-pill active" onclick="selectRole('student', this)">Student</button>
+      <button class="role-pill" onclick="selectRole('admin', this)">Admin</button>
+      <button class="role-pill" onclick="selectRole('employer', this)">Employer</button>
+    </div>
+
+    <!-- ── LOGIN FORM ── -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="your@college.edu.in"
+               oninput="checkEmployerDomain('loginEmail','loginDomainHint')" />
+        <p class="hint" id="loginHint">Use your official college email (e.g. name@psgtech.edu.in)</p>
+        <p class="hint warn-hint" id="loginDomainHint" style="display:none;"></p>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="loginPassword" placeholder="••••••••" />
+          <button class="eye-btn" onclick="togglePw('loginPassword',this)" title="Show/hide">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="form-divider"></div>
+      <button class="btn" onclick="handleLogin()">
+        Login
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+
+    <!-- ── REGISTER FORM ── -->
+    <div id="registerForm" style="display:none;">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="regName" placeholder="Your full name" />
+      </div>
+      <div class="form-group">
+        <label>Official Email</label>
+        <input type="email" id="regEmail" placeholder="name@college.edu.in"
+               oninput="checkEmployerDomain('regEmail','regDomainHint')" />
+        <p class="hint warn-hint" id="regDomainHint" style="display:none;"></p>
+      </div>
+
+      <!-- Student-only fields -->
+      <div id="studentRegFields">
+        <div class="section-sep"><span>Academic Details</span></div>
+
+        <div class="form-group">
+          <label>Register Number</label>
+          <input type="text" id="regNo" placeholder="e.g. 21CS101" />
+        </div>
+
+        <div class="form-group">
+          <label>Degree</label>
+          <div class="select-wrap">
+            <select id="regDegree">
+              <option value="">Select Degree</option>
+              <option value="B.Tech">Bachelor of Technology (B.Tech)</option>
+              <option value="B.E">Bachelor of Engineering (B.E)</option>
+              <option value="M.Tech">Master of Technology (M.Tech)</option>
+              <option value="M.E">Master of Engineering (M.E)</option>
+              <option value="B.Sc">Bachelor of Science (B.Sc)</option>
+              <option value="M.Sc">Master of Science (M.Sc)</option>
+              <option value="BCA">Bachelor of Computer Applications (BCA)</option>
+              <option value="MCA">Master of Computer Applications (MCA)</option>
+              <option value="MBA">Master of Business Administration (MBA)</option>
+              <option value="B.Arch">Bachelor of Architecture (B.Arch)</option>
+              <option value="Diploma">Diploma in Engineering</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Stream / Department</label>
+          <div class="select-wrap">
+            <select id="regStream">
+              <option value="">Select Stream</option>
+              <option value="Artificial Intelligence and Machine Learning">Artificial Intelligence and Machine Learning</option>
+              <option value="Artificial Intelligence and Data Science">Artificial Intelligence and Data Science</option>
+              <option value="Computer Science and Business Systems">Computer Science and Business Systems</option>
+              <option value="Computer Science and Engineering">Computer Science and Engineering</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Electronics and Communication Engineering">Electronics and Communication Engineering</option>
+              <option value="Electrical and Electronics Engineering">Electrical and Electronics Engineering</option>
+              <option value="Mechanical Engineering">Mechanical Engineering</option>
+              <option value="Civil Engineering">Civil Engineering</option>
+              <option value="Aeronautical Engineering">Aeronautical Engineering</option>
+              <option value="Biomedical Engineering">Biomedical Engineering</option>
+              <option value="Biotechnology">Biotechnology</option>
+              <option value="Chemical Engineering">Chemical Engineering</option>
+              <option value="Robotics and Automation">Robotics and Automation</option>
+              <option value="Internet of Things">Internet of Things</option>
+              <option value="Cyber Security">Cyber Security</option>
+              <option value="Data Science">Data Science</option>
+              <option value="Marine Engineering">Marine Engineering</option>
+              <option value="Automobile Engineering">Automobile Engineering</option>
+              <option value="Agricultural Engineering">Agricultural Engineering</option>
+              <option value="Architecture">Architecture</option>
+              <option value="Fashion Technology">Fashion Technology</option>
+              <option value="Textile Technology">Textile Technology</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>College</label>
+          <div class="select-wrap">
+            <select id="regCollege" onchange="autofillDistrict()">
+              <option value="">Select College</option>
+              <optgroup label="Chennai">
+                <option value="ceg"         data-district="Chennai">College of Engineering, Guindy (Anna University)</option>
+                <option value="mit"         data-district="Chennai">Madras Institute of Technology (MIT), Chromepet</option>
+                <option value="ssn"         data-district="Chennai">SSN College of Engineering</option>
+                <option value="srm"         data-district="Chennai">SRM Institute of Science and Technology</option>
+                <option value="sathyabama" data-district="Chennai">Sathyabama Institute of Science and Technology</option>
+                <option value="rec"         data-district="Chennai">Rajalakshmi Engineering College</option>
+                <option value="cit_che"     data-district="Chennai">Chennai Institute of Technology</option>
+                <option value="licet"       data-district="Chennai">Loyola-ICAM College of Engineering and Technology</option>
+                <option value="bsacist"     data-district="Chennai">B.S. Abdur Rahman Crescent Institute of Science and Technology</option>
+                <option value="rmk"         data-district="Chennai">RMK Engineering College</option>
+              </optgroup>
+              <optgroup label="Coimbatore">
+                <option value="psg"         data-district="Coimbatore">PSG College of Technology</option>
+                <option value="cit_cbe"     data-district="Coimbatore">Coimbatore Institute of Technology</option>
+                <option value="gct"         data-district="Coimbatore">Government College of Technology</option>
+                <option value="kct"         data-district="Coimbatore">Kumaraguru College of Technology</option>
+                <option value="skcet"       data-district="Coimbatore">Sri Krishna College of Engineering and Technology</option>
+                <option value="srec"        data-district="Coimbatore">Sri Ramakrishna Engineering College</option>
+                <option value="kpr"         data-district="Coimbatore">KPR Institute of Engineering and Technology</option>
+                <option value="karpagam"    data-district="Coimbatore">Karpagam College of Engineering</option>
+                <option value="sns"         data-district="Coimbatore">SNS College of Technology</option>
+                <option value="park"        data-district="Coimbatore">Park College of Engineering and Technology</option>
+              </optgroup>
+              <optgroup label="Madurai">
+                <option value="tce"         data-district="Madurai">Thiagarajar College of Engineering</option>
+                <option value="psna"        data-district="Madurai">PSNA College of Engineering and Technology</option>
+                <option value="vcet"        data-district="Madurai">Velammal College of Engineering and Technology</option>
+                <option value="raja"        data-district="Madurai">Raja College of Engineering and Technology</option>
+                <option value="vaigai"      data-district="Madurai">Vaigai College of Engineering</option>
+                <option value="ultra"       data-district="Madurai">Ultra College of Engineering and Technology</option>
+                <option value="mangayar"    data-district="Madurai">Mangayarkarasi College of Engineering</option>
+                <option value="kln"         data-district="Madurai">KLN College of Engineering</option>
+                <option value="aurc_mdu"    data-district="Madurai">Anna University Regional Campus Madurai</option>
+                <option value="fatima"      data-district="Madurai">Fatima Michael College of Engineering</option>
+              </optgroup>
+              <optgroup label="Tiruchirappalli (Trichy)">
+                <option value="nitt"        data-district="Trichy">National Institute of Technology (NIT Trichy)</option>
+                <option value="sastra"      data-district="Trichy">SASTRA University</option>
+                <option value="mam"         data-district="Trichy">M.A.M College of Engineering</option>
+                <option value="srm_trichy"  data-district="Trichy">SRM Trichy Campus</option>
+                <option value="krce"        data-district="Trichy">K. Ramakrishnan College of Engineering</option>
+                <option value="care"        data-district="Trichy">CARE College of Engineering</option>
+                <option value="oxford"      data-district="Trichy">Oxford Engineering College</option>
+                <option value="jayaram"     data-district="Trichy">Jayaram College of Engineering</option>
+                <option value="shivani"     data-district="Trichy">Shivani Engineering College</option>
+                <option value="trichy_ec"   data-district="Trichy">Trichy Engineering College</option>
+              </optgroup>
+              <optgroup label="Salem">
+                <option value="gce_salem"   data-district="Salem">Government College of Engineering, Salem</option>
+                <option value="sona"        data-district="Salem">Sona College of Technology</option>
+                <option value="knit"        data-district="Salem">Knowledge Institute of Technology</option>
+                <option value="vmkv"        data-district="Salem">Vinayaka Mission's Kirupananda Variyar Engineering College</option>
+                <option value="mahendra"    data-district="Salem">Mahendra Engineering College</option>
+                <option value="avs"         data-district="Salem">AVS Engineering College</option>
+                <option value="tagore"      data-district="Salem">Tagore Institute of Engineering and Technology</option>
+                <option value="annapoorana" data-district="Salem">Annapoorana Engineering College</option>
+                <option value="ganesh"      data-district="Salem">Ganesh College of Engineering</option>
+                <option value="paavai"      data-district="Salem">Paavai Engineering College</option>
+              </optgroup>
+              <option value="other" data-district="">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>District</label>
+          <input type="text" id="regDistrict" placeholder="Auto-filled based on college" />
+          <p class="hint" id="districtHint" style="display:none;">College not listed? Enter your district manually.</p>
+        </div>
+      </div>
+      <!-- /studentRegFields -->
+
+      <div class="section-sep"><span>Security</span></div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="regPassword" placeholder="Create a password"
+                 oninput="checkStrength(this.value)" />
+          <button class="eye-btn" onclick="togglePw('regPassword',this)" title="Show/hide">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="pw-strength" id="pwStrength" style="display:none;">
+          <div class="pw-strength-bars">
+            <div class="pw-bar" id="bar1"></div>
+            <div class="pw-bar" id="bar2"></div>
+            <div class="pw-bar" id="bar3"></div>
+            <div class="pw-bar" id="bar4"></div>
+          </div>
+          <span class="pw-strength-label" id="pwStrengthLabel"></span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Verify Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="regPassword2" placeholder="Repeat password" />
+          <button class="eye-btn" onclick="togglePw('regPassword2',this)" title="Show/hide">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-divider"></div>
+      <button class="btn" onclick="handleRegister()">
+        Create Account
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+    <!-- /registerForm -->
+
+  </div>
+</div>
+
+<!-- Popup -->
+<div class="popup-overlay hidden" id="popup">
+  <div class="popup-box">
+    <div class="popup-status" id="popupStatus"></div>
+    <h3 id="popupTitle">Error</h3>
+    <p id="popupMsg">Something went wrong.</p>
+    <button class="popup-close" onclick="closePopup()">Dismiss</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+  let currentRole = 'student';
+  let currentTab  = 'login';
+
+  // ── PERSIST REGISTERED_USERS across page loads ──
+  // data.js defines REGISTERED_USERS = [] — we overwrite it immediately
+  // with whatever is saved in localStorage so accounts survive refreshes.
+  (function loadRegisteredUsers() {
+    try {
+      const saved = localStorage.getItem('skilltn_registered_users');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          parsed.forEach(u => {
+            const alreadyIn = REGISTERED_USERS.find(r => r.email === u.email);
+            if (!alreadyIn) REGISTERED_USERS.push(u);
+          });
+        }
+      }
+    } catch(e) { console.warn('Could not load registered users:', e); }
+  })();
+
+  function _saveRegisteredUsers() {
+    try {
+      localStorage.setItem('skilltn_registered_users', JSON.stringify(REGISTERED_USERS));
+    } catch(e) { console.warn('Could not save registered users:', e); }
+  }
+
+  // ── THEME ──
+  const moonSVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+  const sunSVG  = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    localStorage.setItem('skilltn_theme', t);
+    document.getElementById('themeToggle').innerHTML = t === 'dark' ? moonSVG : sunSVG;
+  }
+  function toggleTheme() {
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+  applyTheme(localStorage.getItem('skilltn_theme') || 'light');
+
+  // ── ROLE ──
+  function selectRole(role, el) {
+    currentRole = role;
+    document.querySelectorAll('.role-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    const hints = {
+      student:  'Use your official college email (e.g. name@psgtech.edu.in)',
+      admin:    'Use your college admin email (e.g. admin@psgtech.edu.in)',
+      employer: 'Use your official company email (e.g. hr@infosys.com)'
+    };
+    document.getElementById('loginHint').textContent = hints[role];
+    document.getElementById('studentRegFields').style.display = role === 'student' ? 'block' : 'none';
+    // Re-evaluate domain hints for current email values
+    checkEmployerDomain('loginEmail', 'loginDomainHint');
+    checkEmployerDomain('regEmail',   'regDomainHint');
+  }
+
+  // ── EMPLOYER DOMAIN WARNING ──
+  const FREE_DOMAINS = ['gmail.com','yahoo.com','hotmail.com','outlook.com','rediffmail.com','icloud.com','protonmail.com','ymail.com','live.com','yahoo.co.in'];
+
+  function checkEmployerDomain(inputId, hintId) {
+    const hintEl = document.getElementById(hintId);
+    if (currentRole !== 'employer') { hintEl.style.display = 'none'; return; }
+    const val    = document.getElementById(inputId).value.trim().toLowerCase();
+    const domain = val.split('@')[1];
+    if (!domain) { hintEl.style.display = 'none'; return; }
+    if (FREE_DOMAINS.includes(domain)) {
+      hintEl.textContent  = 'Employers must use an official company domain email, not a personal email address.';
+      hintEl.style.display = 'block';
+    } else {
+      hintEl.style.display = 'none';
+    }
+  }
+
+  // ── AUTO-FILL DISTRICT ──
+  function autofillDistrict() {
+    const sel      = document.getElementById('regCollege');
+    const chosen   = sel.options[sel.selectedIndex];
+    const district = chosen.getAttribute('data-district') || '';
+    const inp      = document.getElementById('regDistrict');
+    const hint     = document.getElementById('districtHint');
+    inp.value      = district;
+    inp.readOnly   = district !== '';
+    hint.style.display = district === '' && sel.value === 'other' ? 'block' : 'none';
+  }
+
+  // ── TABS ──
+  function switchTab(tab) {
+    currentTab = tab;
+    document.getElementById('loginForm').style.display    = tab === 'login'    ? 'block' : 'none';
+    document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+    document.querySelectorAll('.tab-btn').forEach((b, i) =>
+      b.classList.toggle('active', (i===0 && tab==='login') || (i===1 && tab==='register'))
+    );
+  }
+
+  // ── PASSWORD TOGGLE ──
+  function togglePw(id, btn) {
+    const inp      = document.getElementById(id);
+    const isHidden = inp.type === 'password';
+    inp.type       = isHidden ? 'text' : 'password';
+    btn.innerHTML  = isHidden
+      ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
+      : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  }
+
+  // ── PASSWORD STRENGTH ──
+  function checkStrength(val) {
+    const wrap  = document.getElementById('pwStrength');
+    const label = document.getElementById('pwStrengthLabel');
+    const bars  = ['bar1','bar2','bar3','bar4'].map(id => document.getElementById(id));
+
+    if (!val) { wrap.style.display = 'none'; return; }
+    wrap.style.display = 'block';
+
+    let score = 0;
+    if (val.length >= 8)  score++;
+    if (val.length >= 12) score++;
+    if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+    if (/[0-9]/.test(val))        score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+
+    const filled = score <= 1 ? 1 : score <= 2 ? 2 : score <= 3 ? 3 : 4;
+    const cls    = filled <= 1 ? 'weak' : filled <= 2 ? 'fair' : 'strong';
+    const text   = filled <= 1 ? 'Weak' : filled <= 2 ? 'Fair' : filled === 3 ? 'Good' : 'Strong';
+
+    bars.forEach((b, i) => { b.className = 'pw-bar' + (i < filled ? ' ' + cls : ''); });
+    label.className   = 'pw-strength-label ' + cls;
+    label.textContent = text;
+  }
+
+  // ── POPUP ──
+  const POPUP_ICONS = {
+    ok:   `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E7D5A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+    err:  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B83232" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+    warn: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9B7A28" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+  };
+  function showPopup(type, title, msg) {
+    const status = document.getElementById('popupStatus');
+    status.className = 'popup-status ' + type;
+    status.innerHTML = POPUP_ICONS[type] || POPUP_ICONS.warn;
+    document.getElementById('popupTitle').textContent = title;
+    document.getElementById('popupMsg').textContent   = msg;
+    document.getElementById('popup').classList.remove('hidden');
+  }
+  function closePopup() { document.getElementById('popup').classList.add('hidden'); }
+
+  // ── LOGIN ──
+  function handleLogin() {
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const pass  = document.getElementById('loginPassword').value;
+    if (!email || !pass) return showPopup('warn', 'Missing Fields', 'Please enter your email and password.');
+
+    const domain = email.split('@')[1];
+
+    if (currentRole === 'employer' && FREE_DOMAINS.includes(domain)) {
+      return showPopup('warn', 'Company Email Required', 'Employers must log in using an official company domain email (e.g. hr@yourcompany.com), not a personal email address.');
+    }
+
+    if (currentRole === 'student') {
+      const college = COLLEGES.find(c => c.domain === domain);
+      if (!college) return showPopup('err', 'Invalid Email', 'Please use your official college email (e.g. name@psgtech.edu.in).');
+      const student = STUDENTS.find(s => s.email === email && s.password === pass)
+                   || REGISTERED_USERS.find(u => u.email === email && u.password === pass && u.role === 'student');
+      if (!student) return showPopup('err', 'Not Found', 'No student account found. Please register first or check your credentials.');
+      sessionStorage.setItem('currentUser', JSON.stringify({ ...student, role: 'student' }));
+      window.location.href = 'student.html';
+
+    } else if (currentRole === 'admin') {
+      if (!COLLEGES.find(c => c.domain === domain)) return showPopup('err', 'Invalid Email', 'Use your college admin email (e.g. admin@psgtech.edu.in).');
+      const admin = ADMINS.find(a => a.email === email && a.password === pass)
+                 || REGISTERED_USERS.find(u => u.email === email && u.password === pass && u.role === 'admin');
+      if (!admin) return showPopup('err', 'Not Found', 'No admin account found. Check your credentials.');
+      sessionStorage.setItem('currentUser', JSON.stringify({ ...admin, role: 'admin' }));
+      window.location.href = 'admin.html';
+
+    } else {
+      const employer = EMPLOYERS.find(e => e.email === email && e.password === pass)
+                    || REGISTERED_USERS.find(u => u.email === email && u.password === pass && u.role === 'employer');
+      if (!employer) return showPopup('err', 'Not Found', 'No employer account found. Check credentials or register.');
+      sessionStorage.setItem('currentUser', JSON.stringify({ ...employer, role: 'employer' }));
+      window.location.href = 'employer.html';
+    }
+  }
+
+  // ── REGISTER ──
+  function handleRegister() {
+    const name  = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim().toLowerCase();
+    const pass  = document.getElementById('regPassword').value;
+    const pass2 = document.getElementById('regPassword2').value;
+
+    if (!name || !email || !pass || !pass2) return showPopup('warn', 'Missing Fields', 'Please fill in all fields.');
+    if (pass !== pass2) return showPopup('warn', 'Password Mismatch', 'Passwords do not match. Please try again.');
+
+    const domain = email.split('@')[1];
+
+    if (currentRole === 'employer' && FREE_DOMAINS.includes(domain)) {
+      return showPopup('warn', 'Company Email Required', 'Employers must register with an official company domain email (e.g. hr@yourcompany.com), not a personal address.');
+    }
+
+    const allEmails = [
+      ...STUDENTS.map(s => s.email),
+      ...ADMINS.map(a => a.email),
+      ...EMPLOYERS.map(e => e.email),
+      ...REGISTERED_USERS.map(u => u.email)
+    ];
+    if (allEmails.includes(email)) return showPopup('warn', 'Already Registered', 'This email is already registered. Please login instead.');
+
+    if (currentRole === 'student') {
+      const college  = COLLEGES.find(c => c.domain === domain);
+      if (!college) return showPopup('err', 'Invalid Email', 'Students must use their official college email (e.g. name@psgtech.edu.in).');
+      const regNo    = document.getElementById('regNo').value.trim();
+      const colId    = document.getElementById('regCollege').value;
+      const district = document.getElementById('regDistrict').value.trim();
+      const degree   = document.getElementById('regDegree').value;
+      const stream   = document.getElementById('regStream').value;
+      if (!colId)    return showPopup('warn', 'Select College',  'Please select your college from the list.');
+      if (!degree)   return showPopup('warn', 'Select Degree',   'Please select your degree.');
+      if (!stream)   return showPopup('warn', 'Select Stream',   'Please select your department / stream.');
+      if (!district) return showPopup('warn', 'Enter District',  'Please enter or confirm your district.');
+      REGISTERED_USERS.push({
+        role: 'student', name, email, password: pass, regNo,
+        college: colId, district, degree, department: stream,
+        cgpa: 0, enrolledCourses: [], testResults: [],
+        uploadedCerts: [], interestedCompanies: [], interestedRoles: []
+      });
+      _saveRegisteredUsers();
+
+    } else if (currentRole === 'admin') {
+      const college = COLLEGES.find(c => c.domain === domain);
+      if (!college) return showPopup('err', 'Invalid Email', 'Admins must use their official college work email.');
+      REGISTERED_USERS.push({ role: 'admin', name, email, password: pass, college: college.id });
+      _saveRegisteredUsers();
+
+    } else {
+      REGISTERED_USERS.push({ role: 'employer', name, email, password: pass, company: name, domain, logo: '', alumniInColleges: {}, rolesHiring: [] });
+      _saveRegisteredUsers();
+    }
+
+    showPopup('ok', 'Account Created', `Welcome, ${name}. Your account is ready. Please login to continue.`);
+    setTimeout(() => { closePopup(); switchTab('login'); }, 1900);
+  }
+</script>
+<script src="cursor.js"></script>
+</body>
+</html>

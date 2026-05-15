@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SkillTN — Student Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root[data-theme="light"] {
+    --bg:      #F7F5F0;
+    --bg2:     #EFECE5;
+    --surface: #FFFFFF;
+    --surface2:#F2EFE9;
+    --border:  #DDD9CF;
+    --border2: #C8C2B4;
+    --accent:  #1A4D6B;
+    --accent2: #C05C2E;
+    --accent-glow: rgba(26,77,107,0.10);
+    --text:    #16140F;
+    --text2:   #4A4438;
+    --muted:   #8C8070;
+    --success: #2E7D5A;
+    --error:   #B03A2E;
+    --warn:    #9B7A28;
+    --gold:    #9B7A28;
+    --radius:  4px;
+    --shadow:  0 2px 24px rgba(22,20,15,0.10);
+  }
+  :root[data-theme="dark"] {
+    --bg:      #0F0E0B;
+    --bg2:     #161410;
+    --surface: #1C1A15;
+    --surface2:#222019;
+    --border:  #2C2920;
+    --border2: #3A3628;
+    --accent:  #5B93B8;
+    --accent2: #D4784A;
+    --accent-glow: rgba(91,147,184,0.12);
+    --text:    #EDE9DF;
+    --text2:   #A89E8C;
+    --muted:   #6A6050;
+    --success: #4CAF82;
+    --error:   #D4695A;
+    --warn:    #C4A050;
+    --gold:    #C4A050;
+    --radius:  4px;
+    --shadow:  0 4px 40px rgba(0,0,0,0.5);
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'DM Sans',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    display:flex;
+    transition:background 0.3s, color 0.3s;
+    overflow-x:hidden;
+  }
+
+  /* Sidebar */
+  .sidebar{
+    width:248px;
+    min-height:100vh;
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    padding:28px 16px;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    position:fixed;
+    top:0;left:0;
+    transition:background 0.3s, border-color 0.3s;
+  }
+  .sidebar .brand{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:700;
+    font-size:1.55rem;
+    letter-spacing:0.5px;
+    padding:0 8px 20px;
+    border-bottom:1px solid var(--border);
+    margin-bottom:10px;
+    color:var(--text);
+  }
+  .sidebar .brand .logo-accent{color:var(--accent);font-style:italic;}
+  .sidebar .portal-label{
+    font-size:0.68rem;
+    letter-spacing:1.8px;
+    text-transform:uppercase;
+    color:var(--muted);
+    padding:0 8px 16px;
+    font-weight:600;
+  }
+
+  .nav-btn{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 12px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    font-size:0.86rem;
+    color:var(--text2);
+    transition:all 0.2s;
+    border:none;
+    background:none;
+    width:100%;
+    text-align:left;
+    font-family:'DM Sans',sans-serif;
+    font-weight:500;
+    letter-spacing:0.2px;
+  }
+  .nav-btn:hover{background:var(--bg2);color:var(--text);}
+  .nav-btn.active{background:var(--accent-glow);color:var(--accent);border-left:2px solid var(--accent);padding-left:10px;}
+
+  .sidebar-footer{margin-top:auto;padding-top:16px;border-top:1px solid var(--border);}
+  .user-chip{display:flex;align-items:center;gap:10px;padding:10px 8px;}
+  .avatar{
+    width:34px;height:34px;
+    border-radius:var(--radius);
+    background:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:0.85rem;
+    color:#fff;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;}
+  .user-chip .info{flex:1;overflow:hidden;}
+  .user-chip .info .uname{font-size:0.83rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .user-chip .info .urole{font-size:0.69rem;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase;}
+
+  .sidebar-action-btn{
+    width:100%;
+    padding:8px 12px;
+    margin-top:6px;
+    background:none;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    color:var(--muted);
+    cursor:pointer;
+    font-size:0.8rem;
+    font-family:'DM Sans',sans-serif;
+    transition:all 0.2s;
+    display:flex;align-items:center;gap:8px;
+    font-weight:500;
+  }
+  .sidebar-action-btn:hover{border-color:var(--border2);color:var(--text);}
+  .sidebar-action-btn.logout:hover{border-color:var(--error);color:var(--error);}
+
+  /* Main area */
+  .main{margin-left:248px;flex:1;padding:36px 40px;min-height:100vh;}
+
+  .page-section{display:none;}
+  .page-section.active{display:block;}
+
+  /* Cards */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:28px;
+    transition:background 0.3s, border-color 0.3s;
+  }
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:24px;}
+  .stat-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px 22px;
+    transition:background 0.3s, border-color 0.3s;
+  }
+  .stat-card .label{
+    font-size:0.7rem;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:1.2px;
+    margin-bottom:8px;
+    font-weight:600;
+  }
+  .stat-card .value{
+    font-family:'Cormorant Garamond',serif;
+    font-size:2.4rem;
+    font-weight:700;
+    line-height:1;
+  }
+  .stat-card .sub{font-size:0.78rem;color:var(--muted);margin-top:6px;}
+
+  h2{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:700;
+    font-size:1.8rem;
+    margin-bottom:20px;
+    color:var(--text);
+  }
+  h3{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:600;
+    font-size:1.25rem;
+    margin-bottom:12px;
+    color:var(--text);
+  }
+  h4{
+    font-family:'DM Sans',sans-serif;
+    font-weight:600;
+    font-size:0.95rem;
+    color:var(--text);
+  }
+
+  /* Profile */
+  .profile-header{display:flex;align-items:center;gap:20px;margin-bottom:28px;}
+  .profile-avatar{
+    width:76px;height:76px;
+    border-radius:var(--radius);
+    background:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.8rem;font-weight:700;
+    color:#fff;
+    overflow:hidden;
+    border:2px solid var(--border2);
+    cursor:pointer;
+    position:relative;
+  }
+  .profile-avatar img{width:100%;height:100%;object-fit:cover;}
+  .profile-avatar .upload-hint{
+    position:absolute;bottom:0;left:0;right:0;
+    background:rgba(0,0,0,0.6);
+    font-size:0.58rem;text-align:center;padding:3px;
+    opacity:0;transition:opacity 0.2s;
+    font-family:'DM Sans',sans-serif;
+  }
+  .profile-avatar:hover .upload-hint{opacity:1;}
+  .profile-info h2{margin-bottom:4px;}
+  .profile-info p{color:var(--muted);font-size:0.88rem;}
+  .badge{
+    display:inline-block;
+    padding:3px 10px;
+    border-radius:2px;
+    font-size:0.7rem;font-weight:600;
+    letter-spacing:0.5px;
+    background:var(--accent-glow);
+    color:var(--accent);
+    border:1px solid rgba(26,77,107,0.25);
+    margin-right:6px;margin-bottom:6px;
+  }
+
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+  .info-item label{
+    display:block;font-size:0.68rem;color:var(--muted);
+    margin-bottom:4px;text-transform:uppercase;letter-spacing:1px;font-weight:600;
+  }
+  .info-item p{font-size:0.92rem;font-weight:500;}
+
+  /* Courses */
+  .course-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px;
+    cursor:pointer;
+    transition:border-color 0.2s, box-shadow 0.2s;
+  }
+  .course-card:hover{border-color:var(--accent);box-shadow:var(--shadow);}
+  .course-card h4{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:1.1rem;margin-bottom:6px;}
+  .course-card p{font-size:0.84rem;color:var(--muted);margin-bottom:12px;line-height:1.5;}
+
+  .pill{display:inline-block;padding:3px 10px;border-radius:2px;font-size:0.7rem;font-weight:600;letter-spacing:0.4px;}
+  .pill.enrolled{background:rgba(46,125,90,0.12);color:var(--success);border:1px solid rgba(46,125,90,0.3);}
+  .pill.available{background:var(--accent-glow);color:var(--accent);border:1px solid rgba(26,77,107,0.25);}
+  .pill.passed{background:rgba(46,125,90,0.12);color:var(--success);}
+  .pill.failed{background:rgba(176,58,46,0.12);color:var(--error);}
+
+  /* Module view */
+  .module-list{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+  .module-item{
+    background:var(--bg2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:14px 16px;
+    cursor:pointer;
+    transition:border-color 0.2s;
+  }
+  .module-item:hover,.module-item.active{border-color:var(--accent);}
+  .module-item .mtitle{font-weight:600;font-size:0.9rem;}
+  .module-item .msub{font-size:0.78rem;color:var(--muted);margin-top:3px;}
+
+  .video-wrap{border-radius:var(--radius);overflow:hidden;margin-bottom:20px;aspect-ratio:16/9;background:#000;}
+  .video-wrap iframe{width:100%;height:100%;border:none;}
+
+  /* Exam */
+  .exam-q{margin-bottom:24px;}
+  .exam-q .qtext{font-weight:600;margin-bottom:12px;line-height:1.6;font-size:0.95rem;}
+  .option-btn{
+    display:block;width:100%;text-align:left;
+    padding:11px 16px;margin-bottom:8px;
+    background:var(--bg2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    color:var(--text);
+    cursor:pointer;
+    font-family:'DM Sans',sans-serif;
+    font-size:0.88rem;
+    transition:all 0.2s;
+  }
+  .option-btn:hover{border-color:var(--accent);}
+  .option-btn.selected{border-color:var(--accent);background:var(--accent-glow);}
+  .option-btn.correct{border-color:var(--success);background:rgba(46,125,90,0.08);color:var(--success);}
+  .option-btn.wrong{border-color:var(--error);background:rgba(176,58,46,0.08);color:var(--error);}
+
+  /* Certificate */
+  .cert-box{
+    border:2px solid var(--border2);
+    border-radius:var(--radius);
+    padding:40px;text-align:center;
+    margin:24px 0;
+    background:var(--surface2);
+  }
+  .cert-box h3{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;margin-bottom:8px;}
+  .cert-box .cert-id{
+    font-family:'DM Sans',sans-serif;
+    font-size:0.9rem;font-weight:700;
+    color:var(--accent);
+    letter-spacing:2.5px;
+    margin:12px 0;
+    text-transform:uppercase;
+  }
+  .cert-box p{color:var(--muted);font-size:0.88rem;}
+
+  /* Inputs */
+  input[type=text],input[type=email],input[type=password],textarea,select{
+    width:100%;padding:10px 14px;
+    background:var(--bg2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    color:var(--text);
+    font-family:'DM Sans',sans-serif;
+    font-size:0.9rem;
+    outline:none;
+    transition:border-color 0.2s;
+  }
+  input:focus,textarea:focus,select:focus{border-color:var(--accent);}
+  textarea{resize:vertical;min-height:80px;}
+
+  /* Buttons */
+  .btn{
+    padding:10px 24px;
+    background:var(--accent);
+    border:none;
+    border-radius:var(--radius);
+    color:#fff;
+    font-family:'DM Sans',sans-serif;
+    font-weight:600;
+    font-size:0.86rem;
+    letter-spacing:0.3px;
+    cursor:pointer;
+    transition:opacity 0.2s, transform 0.15s;
+    display:inline-flex;align-items:center;gap:7px;
+  }
+  .btn:hover{opacity:0.85;transform:translateY(-1px);}
+  .btn.secondary{background:transparent;border:1px solid var(--border);color:var(--text);}
+  .btn.secondary:hover{border-color:var(--border2);}
+  .btn.danger{background:var(--error);}
+  .btn.success{background:var(--success);color:#fff;}
+
+  /* Progress bar */
+  .progress-bar{height:4px;background:var(--border);border-radius:2px;margin-top:10px;}
+  .progress-fill{height:100%;border-radius:2px;background:var(--accent);transition:width 0.5s;}
+
+  /* Test result row */
+  .result-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border);}
+  .result-row:last-child{border-bottom:none;}
+
+  /* Popup */
+  .popup-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;z-index:999;backdrop-filter:blur(8px);}
+  .popup-overlay.hidden{display:none;}
+  .popup-box{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:32px 36px;
+    max-width:400px;width:90%;
+    text-align:center;
+    box-shadow:var(--shadow);
+  }
+  .popup-box .popup-icon{font-size:2.4rem;margin-bottom:12px;}
+  .popup-box h3{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.4rem;margin-bottom:8px;}
+  .popup-box p{color:var(--muted);font-size:0.88rem;line-height:1.6;}
+  .popup-close{
+    margin-top:20px;padding:10px 28px;
+    background:var(--accent);border:none;
+    border-radius:var(--radius);
+    color:#fff;font-family:'DM Sans',sans-serif;
+    font-weight:600;cursor:pointer;font-size:0.88rem;
+  }
+
+  /* Malpractice overlay */
+  .malpractice-overlay{
+    position:fixed;inset:0;
+    background:rgba(176,58,46,0.96);
+    display:flex;align-items:center;justify-content:center;
+    z-index:9999;flex-direction:column;
+    text-align:center;padding:32px;
+  }
+  .malpractice-overlay.hidden{display:none;}
+  .malpractice-overlay h1{
+    font-family:'Cormorant Garamond',serif;
+    font-size:2.4rem;font-weight:700;
+    color:#fff;margin-bottom:12px;
+  }
+  .malpractice-overlay p{color:rgba(255,255,255,0.88);font-size:0.95rem;line-height:1.8;max-width:480px;}
+
+  /* Tags */
+  .tags-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  .tag{
+    display:flex;align-items:center;gap:5px;
+    background:var(--accent-glow);
+    border:1px solid rgba(26,77,107,0.25);
+    border-radius:2px;padding:4px 12px;
+    font-size:0.78rem;
+  }
+  .tag button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.8rem;padding:0;}
+
+  .section-divider{border:none;border-top:1px solid var(--border);margin:24px 0;}
+
+  /* Photo upload rules box */
+  .photo-rules{
+    background:rgba(155,122,40,0.08);
+    border:1px solid rgba(155,122,40,0.3);
+    border-radius:var(--radius);
+    padding:14px 16px;
+    font-size:0.82rem;
+    color:var(--warn);
+    line-height:1.7;
+    margin-top:10px;
+  }
+  .photo-rules strong{display:block;margin-bottom:4px;font-size:0.84rem;}
+
+  /* Stream badge */
+  .stream-badge{
+    display:inline-block;
+    padding:4px 12px;
+    background:rgba(192,92,46,0.1);
+    border:1px solid rgba(192,92,46,0.3);
+    border-radius:2px;
+    font-size:0.72rem;
+    font-weight:700;
+    letter-spacing:0.8px;
+    color:var(--accent2);
+    text-transform:uppercase;
+    margin-bottom:16px;
+  }
+
+  @media(max-width:768px){.sidebar{display:none;}.main{margin-left:0;padding:24px 16px;}}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="brand">Skill<span class="logo-accent">TN</span></div>
+  <div class="portal-label">Student Portal</div>
+  <button class="nav-btn active" onclick="showSection('dashboard',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    Dashboard
+  </button>
+  <button class="nav-btn" onclick="showSection('profile',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    My Profile
+  </button>
+  <button class="nav-btn" onclick="showSection('courses',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    Available Courses
+  </button>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="avatar" id="sidebarAvatar">?</div>
+      <div class="info">
+        <div class="uname" id="sidebarName">—</div>
+        <div class="urole">Student</div>
+      </div>
+    </div>
+    <button class="sidebar-action-btn" onclick="toggleTheme()" id="themeToggleBtn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <span>Dark Mode</span>
+    </button>
+    <button class="sidebar-action-btn logout" onclick="logout()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </button>
+  </div>
+</nav>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <section class="page-section active" id="sec-dashboard">
+    <h2>My Dashboard</h2>
+    <div class="card-grid" id="statCards"></div>
+    <div class="card">
+      <h3>My Test Results</h3>
+      <div id="testResultsList"></div>
+    </div>
+    <br/>
+    <div class="card">
+      <h3>Upload Certificate to Dashboard</h3>
+      <p style="color:var(--muted);font-size:0.88rem;margin-bottom:14px;">After downloading your certificate, upload it here.</p>
+      <input type="file" id="certUploadInput" accept=".pdf" style="margin-bottom:12px;"/>
+      <br/><button class="btn" onclick="uploadCertDashboard()">Upload Certificate</button>
+      <div id="uploadedCertsList" style="margin-top:16px;"></div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="page-section" id="sec-profile">
+    <h2>My Profile</h2>
+    <div class="card" style="margin-bottom:20px;">
+      <div class="profile-header">
+        <div class="profile-avatar" onclick="document.getElementById('picInput').click()">
+          <span id="profileAvatarText"></span>
+          <img id="profileAvatarImg" src="" style="display:none;"/>
+          <div class="upload-hint">Upload Photo</div>
+        </div>
+        <input type="file" id="picInput" accept="image/*" style="display:none;" onchange="handleProfilePic(event)"/>
+        <div class="profile-info">
+          <h2 id="profileName"></h2>
+          <p id="profileDegree"></p>
+          <p style="margin-top:4px;"><span id="profileCgpa" style="color:var(--accent);font-weight:700;font-size:1.1rem;"></span></p>
+        </div>
+      </div>
+
+      <!-- Photo upload guidelines -->
+      <div class="photo-rules">
+        <strong>Profile Photo Requirements</strong>
+        <div style="margin-top:8px;">
+          <div style="margin-bottom:4px;font-size:0.85rem;color:var(--success);">✔ Accepted:</div>
+          <ul style="margin:0 0 10px 16px;font-size:0.85rem;line-height:1.8;">
+            <li>Front-facing photo with face clearly visible</li>
+            <li>Neutral background</li>
+            <li>Professional attire</li>
+          </ul>
+          <div style="margin-bottom:4px;font-size:0.85rem;color:var(--error);">✘ Not accepted:</div>
+          <ul style="margin:0 0 0 16px;font-size:0.85rem;line-height:1.8;">
+            <li>Selfies or casual photos</li>
+            <li>Animated or cartoon images</li>
+            <li>Group photos</li>
+            <li>Sunglasses or hats</li>
+            <li>Fake or AI-generated faces</li>
+            <li>Any image where the face is not clearly and fully visible</li>
+          </ul>
+        </div>
+      </div>
+
+      <br/>
+      <div class="info-grid">
+        <div class="info-item"><label>College</label><p id="profileCollege"></p></div>
+        <div class="info-item"><label>District</label><p id="profileDistrict"></p></div>
+        <div class="info-item"><label>Register No.</label><p id="profileRegNo"></p></div>
+        <div class="info-item"><label>Email</label><p id="profileEmail"></p></div>
+        <div class="info-item"><label>Stream</label><p id="profileStream"></p></div>
+      </div>
+      <hr class="section-divider"/>
+      <h3>Courses Undertaken</h3>
+      <div id="profileCourses" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;"></div>
+      <hr class="section-divider"/>
+      <h3>AI Score Analysis</h3>
+      <div id="aiAnalysis" style="background:rgba(108,99,255,0.06);border:1px solid rgba(108,99,255,0.2);border-radius:10px;padding:16px;font-size:0.9rem;line-height:1.7;color:var(--muted);margin-bottom:20px;"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <h3>Documents & Preferences</h3>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label style="font-size:0.78rem;color:var(--muted);display:block;margin-bottom:6px;">Resume (PDF)</label>
+        <input type="file" id="resumeInput" accept=".pdf" onchange="handleFileUpload('resume',event)"/>
+        <p class="pill" id="resumeStatus" style="margin-top:6px;display:none;"></p>
+      </div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label style="font-size:0.78rem;color:var(--muted);display:block;margin-bottom:6px;">Cover Letter (PDF)</label>
+        <input type="file" id="coverInput" accept=".pdf" onchange="handleFileUpload('cover',event)"/>
+        <p class="pill" id="coverStatus" style="margin-top:6px;display:none;"></p>
+      </div>
+      <hr class="section-divider"/>
+      <h3>Interested Companies</h3>
+      <input type="text" id="companyInput" placeholder="Type company name + Enter" onkeydown="addTag('companies',event)"/>
+      <div class="tags-wrap" id="companiesTags"></div>
+      <br/>
+      <h3>Interested Roles</h3>
+      <input type="text" id="rolesInput" placeholder="Type role + Enter" onkeydown="addTag('roles',event)"/>
+      <div class="tags-wrap" id="rolesTags"></div>
+      <br/>
+      <button class="btn" onclick="savePreferences()">Save Preferences</button>
+    </div>
+  </section>
+
+  <!-- COURSES -->
+  <section class="page-section" id="sec-courses">
+    <div id="coursesListView">
+      <h2>Available Courses</h2>
+      <div id="streamBadgeWrap"></div>
+      <div class="card-grid" id="courseCardsGrid"></div>
+    </div>
+    <div id="courseDetailView" style="display:none;">
+      <button class="btn secondary" onclick="backToCourses()" style="margin-bottom:20px;">Back to Courses</button>
+      <div id="courseDetailContent"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Popup -->
+<div class="popup-overlay hidden" id="popup">
+  <div class="popup-box">
+    <div class="popup-icon" id="popupIcon"></div>
+    <h3 id="popupTitle">Notice</h3>
+    <p id="popupMsg"></p>
+    <button class="popup-close" onclick="closePopup()">OK</button>
+  </div>
+</div>
+
+<!-- Malpractice Overlay -->
+<div class="malpractice-overlay hidden" id="malpracticeOverlay">
+  <div style="font-size:4rem;margin-bottom:16px;">X</div>
+  <h1>Malpractice Attempted</h1>
+  <p>You have switched tabs/windows 3 or more times during the exam. Your test has been automatically terminated.</p>
+  <p style="margin-top:12px;font-size:0.9rem;">For further assistance, contact the admin of your college at: <strong id="adminContactEmail" style="color:#fff;"></strong></p>
+</div>
+
+<!-- data.js loads real student/college/admin data when deployed.
+     onerror silently skips if file is absent (standalone/preview mode). -->
+<script src="data.js" onerror="console.warn('data.js not found — using demo data')"></script>
+
+<script>
+// ─── FALLBACK STUBS (used when data.js is not present) ───────────────────────
+// data.js from your project will override these if loaded before this page runs.
+// These ensure the page never crashes when opened standalone / in preview.
+if (typeof STUDENTS === 'undefined') {
+  var STUDENTS = [
+    { id:'s1', name:'Demo Student', email:'demo@skilltn.in', regNo:'2024CS001',
+      college:'col1', district:'Chennai', degree:'B.Tech', stream:'IT',
+      cgpa:'8.5', role:'student', enrolledCourses:[], testResults:[],
+      interestedCompanies:[], interestedRoles:[], uploadedCerts:[] }
+  ];
+}
+if (typeof COLLEGES === 'undefined') {
+  var COLLEGES = [{ id:'col1', name:'Demo Engineering College' }];
+}
+if (typeof ADMINS === 'undefined') {
+  var ADMINS = [{ college:'col1', email:'admin@democollege.edu.in' }];
+}
+if (typeof MALPRACTICE_LOG === 'undefined') {
+  var MALPRACTICE_LOG = [];
+}
+</script>
+
+<script>
+(function() {
+  const saved = localStorage.getItem('skilltn_theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+})();
+</script>
+
+<script>
+// ─── STREAM-BASED COURSE CATALOGUE ────────────────────────────────────────────
+// Each stream key maps to an array of course objects tailored to that stream.
+const STREAM_COURSES = {
+  // Information Technology
+  "IT": [
+    {
+      id:"it-webdev", title:"Full-Stack Web Development",
+      description:"Build modern web apps with HTML, CSS, JavaScript, Node.js, and React. Covers REST APIs and deployment.",
+      duration:"8 weeks", tags:["Web","JavaScript","Node.js"],
+      modules:[
+        { title:"HTML & CSS Fundamentals", video:"https://www.youtube.com/embed/UB1O30fR-EE" },
+        { title:"JavaScript Essentials", video:"https://www.youtube.com/embed/W6NZfCO5SIk" },
+        { title:"React Basics", video:"https://www.youtube.com/embed/Ke90Tje7VS0" },
+        { title:"Node.js & REST APIs", video:"https://www.youtube.com/embed/fBNz5xF-Kx4" },
+      ],
+      exam:[
+        {q:"Which tag is used for the largest heading in HTML?", options:["<h6>","<h1>","<head>","<title>"], ans:1},
+        {q:"Which keyword declares a block-scoped variable in JS?", options:["var","let","const","def"], ans:1},
+        {q:"What does REST stand for?", options:["Remote Entity State Transfer","Representational State Transfer","Remote Server Technology","Resource Entity Service Transfer"], ans:1},
+        {q:"Which React hook manages local state?", options:["useEffect","useContext","useState","useRef"], ans:2},
+        {q:"Which HTTP method typically creates a new resource?", options:["GET","PUT","PATCH","POST"], ans:3},
+      ]
+    },
+    {
+      id:"it-networking", title:"Networking & Cloud Fundamentals",
+      description:"Understand TCP/IP, OSI model, firewalls, VPNs, and get hands-on with AWS/Azure basics.",
+      duration:"6 weeks", tags:["Cloud","AWS","Networking"],
+      modules:[
+        { title:"OSI & TCP/IP Models", video:"https://www.youtube.com/embed/vv4y_uOneC0" },
+        { title:"IP Addressing & Subnetting", video:"https://www.youtube.com/embed/ecCuyq-Wprc" },
+        { title:"Cloud Computing Intro (AWS)", video:"https://www.youtube.com/embed/a9__D53WsMs" },
+      ],
+      exam:[
+        {q:"How many layers does the OSI model have?", options:["5","6","7","8"], ans:2},
+        {q:"Which layer handles IP addressing?", options:["Physical","Data Link","Network","Transport"], ans:2},
+        {q:"What does DNS stand for?", options:["Domain Name System","Data Node Service","Direct Network Service","Dynamic Name Server"], ans:0},
+        {q:"Which AWS service provides virtual machines?", options:["S3","EC2","RDS","Lambda"], ans:1},
+        {q:"What port does HTTPS use by default?", options:["80","21","443","22"], ans:2},
+      ]
+    },
+    {
+      id:"it-cybersec", title:"Cybersecurity Essentials",
+      description:"Explore ethical hacking, penetration testing basics, cryptography, and security best practices.",
+      duration:"7 weeks", tags:["Security","Ethical Hacking","Cryptography"],
+      modules:[
+        { title:"Security Fundamentals", video:"https://www.youtube.com/embed/inWWhr5tnEA" },
+        { title:"Cryptography Basics", video:"https://www.youtube.com/embed/AQDCe585Lnc" },
+        { title:"Penetration Testing Intro", video:"https://www.youtube.com/embed/3Kq1MIfTWCE" },
+      ],
+      exam:[
+        {q:"What is a firewall?", options:["A device that filters network traffic","A type of virus","A backup system","An encryption algorithm"], ans:0},
+        {q:"What does 'phishing' refer to?", options:["Network scanning","A type of DDoS attack","Fraudulent messages to steal data","Cracking passwords"], ans:2},
+        {q:"Which encryption is considered asymmetric?", options:["AES","DES","RSA","MD5"], ans:2},
+        {q:"What is a zero-day vulnerability?", options:["A bug fixed immediately","An unknown flaw before a patch exists","A scheduled maintenance window","A type of social engineering"], ans:1},
+        {q:"Which tool is commonly used for network scanning?", options:["Wireshark","Nmap","Metasploit","Burp Suite"], ans:1},
+      ]
+    },
+    {
+      id:"it-database", title:"Database Management & SQL",
+      description:"Master relational databases, SQL querying, normalization, indexing, and NoSQL basics with MongoDB.",
+      duration:"5 weeks", tags:["SQL","MySQL","MongoDB"],
+      modules:[
+        { title:"Relational Database Concepts", video:"https://www.youtube.com/embed/wR0jg0eQsZA" },
+        { title:"SQL Querying", video:"https://www.youtube.com/embed/HXV3zeQKqGY" },
+        { title:"NoSQL with MongoDB", video:"https://www.youtube.com/embed/-bt_y4Loofg" },
+      ],
+      exam:[
+        {q:"Which SQL clause filters results?", options:["ORDER BY","GROUP BY","WHERE","HAVING"], ans:2},
+        {q:"What is a primary key?", options:["A key that can be NULL","A key that uniquely identifies each row","A foreign table reference","An index key"], ans:1},
+        {q:"What does JOIN do in SQL?", options:["Combines rows from two or more tables","Deletes duplicate rows","Creates a new table","Sorts query results"], ans:0},
+        {q:"Which normal form removes partial dependencies?", options:["1NF","2NF","3NF","BCNF"], ans:1},
+        {q:"MongoDB stores data in which format?", options:["Tables","XML","JSON-like documents","CSV"], ans:2},
+      ]
+    },
+    {
+      id:"it-softskills", title:"Professional Communication & Soft Skills",
+      description:"Develop workplace communication, teamwork, problem-solving, and interview readiness skills.",
+      duration:"4 weeks", tags:["Soft Skills","Communication","Career"],
+      modules:[
+        { title:"Effective Communication", video:"https://www.youtube.com/embed/HAnw168huqA" },
+        { title:"Teamwork & Leadership", video:"https://www.youtube.com/embed/OqmdLcyES_Q" },
+        { title:"Interview Preparation", video:"https://www.youtube.com/embed/HG68Ymazo18" },
+      ],
+      exam:[
+        {q:"What is active listening?", options:["Talking more than the other person","Fully concentrating on and understanding the speaker","Only hearing key words","Writing everything down"], ans:1},
+        {q:"Which is a key trait of effective teamwork?", options:["Working in isolation","Clear communication and shared goals","Avoiding conflict at all costs","Competing with teammates"], ans:1},
+        {q:"What should you research before a job interview?", options:["The interviewer's personal life","The company's mission and recent news","How to deflect difficult questions","Your salary expectations only"], ans:1},
+        {q:"Which is an example of non-verbal communication?", options:["Sending an email","Body language and eye contact","Writing a report","Making a phone call"], ans:1},
+        {q:"What is the STAR method used for?", options:["Salary negotiation","Structuring interview answers","Time management","Team building"], ans:1},
+      ]
+    }
+  ],
+
+  // AI & Machine Learning
+  "AI&ML": [
+    {
+      id:"aiml-python", title:"Python for AI & ML",
+      description:"Master Python programming with a focus on NumPy, Pandas, Matplotlib, and Scikit-learn for data science.",
+      duration:"6 weeks", tags:["Python","NumPy","Pandas"],
+      modules:[
+        { title:"Python Fundamentals", video:"https://www.youtube.com/embed/rfscVS0vtbw" },
+        { title:"NumPy & Pandas", video:"https://www.youtube.com/embed/vmEHCJofslg" },
+        { title:"Data Visualisation with Matplotlib", video:"https://www.youtube.com/embed/3Xc3CA655Y4" },
+      ],
+      exam:[
+        {q:"Which library is used for numerical computation in Python?", options:["Pandas","NumPy","Matplotlib","Seaborn"], ans:1},
+        {q:"What is a DataFrame in Pandas?", options:["A list of lists","A 2D labeled data structure","A NumPy array","A Python dictionary"], ans:1},
+        {q:"Which function is used to read a CSV in Pandas?", options:["pd.open_csv()","pd.load()","pd.read_csv()","pd.import_csv()"], ans:2},
+        {q:"What does plt.show() do in Matplotlib?", options:["Saves the figure","Displays the plot","Clears the plot","Exports to PDF"], ans:1},
+        {q:"Which Python keyword defines a function?", options:["func","define","def","function"], ans:2},
+      ]
+    },
+    {
+      id:"aiml-ml", title:"Machine Learning Fundamentals",
+      description:"Learn supervised, unsupervised, and reinforcement learning algorithms from linear regression to neural networks.",
+      duration:"10 weeks", tags:["ML","Scikit-learn","Algorithms"],
+      modules:[
+        { title:"Supervised Learning", video:"https://www.youtube.com/embed/aircAruvnKk" },
+        { title:"Unsupervised Learning & Clustering", video:"https://www.youtube.com/embed/IUn8k5zSI6g" },
+        { title:"Model Evaluation & Tuning", video:"https://www.youtube.com/embed/85dtiMz9tSo" },
+        { title:"Introduction to Neural Networks", video:"https://www.youtube.com/embed/aircAruvnKk" },
+      ],
+      exam:[
+        {q:"Which algorithm is used for classification?", options:["K-Means","Linear Regression","Logistic Regression","PCA"], ans:2},
+        {q:"What does overfitting mean?", options:["Model generalises well","Model performs poorly on training data","Model memorises training data and fails on new data","Model has too few parameters"], ans:2},
+        {q:"Which metric evaluates a classification model?", options:["R-squared","MAE","Accuracy / F1 Score","RMSE"], ans:2},
+        {q:"What is K-Means used for?", options:["Regression","Clustering","Classification","Dimensionality reduction"], ans:1},
+        {q:"What is a hyperparameter?", options:["A parameter learned from data","A configuration set before training","A type of activation function","A layer in a neural network"], ans:1},
+      ]
+    },
+    {
+      id:"aiml-dl", title:"Deep Learning & Neural Networks",
+      description:"Build CNNs, RNNs, and transformers using TensorFlow and PyTorch for image and text tasks.",
+      duration:"10 weeks", tags:["Deep Learning","TensorFlow","PyTorch"],
+      modules:[
+        { title:"Neural Network Architecture", video:"https://www.youtube.com/embed/aircAruvnKk" },
+        { title:"Convolutional Neural Networks", video:"https://www.youtube.com/embed/YRhxdVk_sIs" },
+        { title:"Recurrent Networks & LSTMs", video:"https://www.youtube.com/embed/WCUNPb-5EYI" },
+        { title:"Transformers & Attention", video:"https://www.youtube.com/embed/4Bdc55j80l8" },
+      ],
+      exam:[
+        {q:"What activation function is used in hidden layers of deep networks?", options:["Sigmoid","Tanh","ReLU","Softmax"], ans:2},
+        {q:"What is backpropagation?", options:["A method to feed data forward","An algorithm to update weights using gradients","A type of regularization","A data augmentation technique"], ans:1},
+        {q:"Which layer type is key to CNNs?", options:["Recurrent","Convolutional","Dense","Embedding"], ans:1},
+        {q:"What does LSTM stand for?", options:["Long Short-Term Memory","Large Scale Training Model","Linear State Transfer Module","Layered Sequence Training Method"], ans:0},
+        {q:"What is the purpose of dropout in a neural network?", options:["Speed up training","Prevent overfitting","Increase model depth","Reduce dataset size"], ans:1},
+      ]
+    },
+    {
+      id:"aiml-nlp", title:"Natural Language Processing",
+      description:"From text preprocessing to BERT and GPT-based models — master NLP pipelines and applications.",
+      duration:"8 weeks", tags:["NLP","BERT","Text Mining"],
+      modules:[
+        { title:"Text Preprocessing & Tokenisation", video:"https://www.youtube.com/embed/8rXD5-xhemo" },
+        { title:"Word Embeddings & Word2Vec", video:"https://www.youtube.com/embed/viZrOnJclY0" },
+        { title:"Transformer Models & BERT", video:"https://www.youtube.com/embed/4Bdc55j80l8" },
+      ],
+      exam:[
+        {q:"What is tokenisation in NLP?", options:["Encrypting text","Splitting text into units (words/sentences)","Translating text","Removing duplicate words"], ans:1},
+        {q:"What does TF-IDF measure?", options:["Translation frequency","Term importance in a document","Text formatting","Token depth"], ans:1},
+        {q:"What is the purpose of word embeddings?", options:["Compress files","Represent words as numerical vectors","Translate text","Remove stop words"], ans:1},
+        {q:"What architecture are BERT and GPT based on?", options:["CNN","RNN","Transformer","LSTM"], ans:2},
+        {q:"Which task involves assigning a label to a sentence?", options:["Named Entity Recognition","Text Classification","Machine Translation","Text Summarisation"], ans:1},
+      ]
+    },
+    {
+      id:"aiml-mlops", title:"MLOps & AI Deployment",
+      description:"Learn to productionize ML models with Docker, CI/CD pipelines, MLflow, and cloud deployment.",
+      duration:"7 weeks", tags:["MLOps","Docker","Cloud"],
+      modules:[
+        { title:"ML Workflow & Experiment Tracking", video:"https://www.youtube.com/embed/MbNce8DXXSU" },
+        { title:"Containerisation with Docker", video:"https://www.youtube.com/embed/3c-iBn73dDE" },
+        { title:"Model Deployment on Cloud", video:"https://www.youtube.com/embed/a9__D53WsMs" },
+      ],
+      exam:[
+        {q:"What is MLflow used for?", options:["Creating datasets","Experiment tracking and model registry","Building neural networks","Web deployment only"], ans:1},
+        {q:"What is a Docker container?", options:["A virtual machine","A lightweight isolated environment to run software","A cloud database","A CI/CD tool"], ans:1},
+        {q:"What does CI/CD stand for?", options:["Code Integration / Code Delivery","Continuous Integration / Continuous Delivery","Cloud Infrastructure / Cloud Deployment","Custom Interface / Custom Design"], ans:1},
+        {q:"What is model drift?", options:["A bug in the model","When model performance degrades over time due to changing data","A GPU failure","When the model trains too fast"], ans:1},
+        {q:"Which format is commonly used to save ML models?", options:[".csv",".txt",".pkl / .joblib",".html"], ans:2},
+      ]
+    }
+  ],
+
+  // Computer Science & Business Systems
+  "CSBS": [
+    {
+      id:"csbs-ba", title:"Business Analytics & Data-Driven Decision Making",
+      description:"Learn how to use data analytics tools and business intelligence to drive strategic decisions.",
+      duration:"6 weeks", tags:["Analytics","Power BI","Strategy"],
+      modules:[
+        { title:"Introduction to Business Analytics", video:"https://www.youtube.com/embed/yZvFH7B6gKI" },
+        { title:"Power BI Essentials", video:"https://www.youtube.com/embed/AGrl-H87pRU" },
+        { title:"Data-Driven Strategy", video:"https://www.youtube.com/embed/d4MiB6ExoKc" },
+      ],
+      exam:[
+        {q:"What is the primary goal of business analytics?", options:["Replace human decision-making","Extract insights from data to inform decisions","Store data efficiently","Automate all business processes"], ans:1},
+        {q:"What does a KPI measure?", options:["Keyboard performance input","Key performance indicator for business goals","Knowledge processing index","Known problem indicator"], ans:1},
+        {q:"Which chart type is best for showing trends over time?", options:["Pie chart","Scatter plot","Line chart","Bar chart"], ans:2},
+        {q:"What is data-driven decision making?", options:["Making decisions based on gut feeling","Using factual data as the basis for decisions","Ignoring qualitative data","Relying solely on financial reports"], ans:1},
+        {q:"What is a dashboard in BI?", options:["A project management board","A visual display of key metrics and data","A type of database","A code repository"], ans:1},
+      ]
+    },
+    {
+      id:"csbs-erp", title:"ERP Systems & Business Process Management",
+      description:"Understand enterprise resource planning using SAP basics, process automation, and workflow design.",
+      duration:"6 weeks", tags:["ERP","SAP","BPM"],
+      modules:[
+        { title:"Introduction to ERP", video:"https://www.youtube.com/embed/fDMbGPcLDKg" },
+        { title:"SAP Basics", video:"https://www.youtube.com/embed/rIlbF6vRWLo" },
+        { title:"Business Process Modelling", video:"https://www.youtube.com/embed/iH4RJXJMKig" },
+      ],
+      exam:[
+        {q:"What does ERP stand for?", options:["Enterprise Resource Planning","Electronic Record Processing","Entity Relationship Program","Enterprise Risk Protocol"], ans:0},
+        {q:"Which is a leading ERP software?", options:["Photoshop","SAP","AutoCAD","Slack"], ans:1},
+        {q:"What is a business process?", options:["A software program","A series of tasks achieving a business goal","A type of database","A financial statement"], ans:1},
+        {q:"What is the main benefit of ERP integration?", options:["Replaces all employees","Centralises data across departments","Only manages HR","Only handles payroll"], ans:1},
+        {q:"What does BPMN stand for?", options:["Business Process Model and Notation","Binary Program Management Network","Business Performance Measurement Node","Basic Program Module Name"], ans:0},
+      ]
+    },
+    {
+      id:"csbs-ecom", title:"E-Commerce & Digital Business Strategy",
+      description:"Build and manage digital storefronts, understand supply chain, digital marketing, and monetisation.",
+      duration:"5 weeks", tags:["E-Commerce","Digital Marketing","Strategy"],
+      modules:[
+        { title:"E-Commerce Fundamentals", video:"https://www.youtube.com/embed/yCSmghil0o0" },
+        { title:"Digital Marketing for Business", video:"https://www.youtube.com/embed/bixR-KIJKYM" },
+        { title:"Supply Chain & Logistics", video:"https://www.youtube.com/embed/Mi1QBxVjZAg" },
+      ],
+      exam:[
+        {q:"What is B2B e-commerce?", options:["Business selling to consumers","Business transactions between businesses","Bank to bank transfers","Browser-to-browser communication"], ans:1},
+        {q:"What is SEO?", options:["Search Engine Optimisation","Social Engagement Output","Sales Efficiency Operation","System Error Override"], ans:0},
+        {q:"What is a conversion rate?", options:["Currency exchange rate","Percentage of visitors who complete a desired action","Server processing speed","Email open rate"], ans:1},
+        {q:"What does a supply chain manage?", options:["Social media content","Flow of goods from production to consumer","Employee payroll","Customer feedback"], ans:1},
+        {q:"Which platform is commonly used for e-commerce?", options:["Figma","Shopify","Slack","GitHub"], ans:1},
+      ]
+    },
+    {
+      id:"csbs-python", title:"Python & Automation for Business",
+      description:"Use Python scripting to automate repetitive business tasks, process Excel data, and schedule workflows.",
+      duration:"5 weeks", tags:["Python","Automation","Excel"],
+      modules:[
+        { title:"Python Basics for Business", video:"https://www.youtube.com/embed/rfscVS0vtbw" },
+        { title:"Automating Excel with Python", video:"https://www.youtube.com/embed/nsKNPHJ9iPc" },
+        { title:"Task Scheduling & Workflow Automation", video:"https://www.youtube.com/embed/s8XjEuplx_U" },
+      ],
+      exam:[
+        {q:"Which Python library reads and writes Excel files?", options:["NumPy","openpyxl","Tkinter","Flask"], ans:1},
+        {q:"What is automation in a business context?", options:["Hiring more employees","Using software to perform repetitive tasks","Installing new hardware","Redesigning the office"], ans:1},
+        {q:"What does a Python script ending in .py contain?", options:["Compiled binary code","Plain text Python instructions","An HTML webpage","A database file"], ans:1},
+        {q:"What is web scraping used for?", options:["Building websites","Extracting data from websites automatically","Styling web pages","Hosting files"], ans:1},
+        {q:"Which library schedules Python tasks?", options:["Pandas","schedule","Seaborn","Flask"], ans:1},
+      ]
+    },
+    {
+      id:"csbs-sql", title:"SQL & Database Management for Business",
+      description:"Master relational databases, advanced SQL queries, stored procedures, and business reporting with MySQL and PostgreSQL.",
+      duration:"5 weeks", tags:["SQL","MySQL","PostgreSQL"],
+      modules:[
+        { title:"Relational Database Design", video:"https://www.youtube.com/embed/wR0jg0eQsZA" },
+        { title:"Advanced SQL Queries & Joins", video:"https://www.youtube.com/embed/HXV3zeQKqGY" },
+        { title:"Stored Procedures & Business Reporting", video:"https://www.youtube.com/embed/9ylj9NR0Lcg" },
+      ],
+      exam:[
+        {q:"Which SQL clause filters grouped results?", options:["WHERE","HAVING","GROUP BY","ORDER BY"], ans:1},
+        {q:"What does a FOREIGN KEY enforce?", options:["Uniqueness","Referential integrity between tables","NULL constraints","Sorted order"], ans:1},
+        {q:"Which JOIN returns only matching rows from both tables?", options:["LEFT JOIN","RIGHT JOIN","FULL JOIN","INNER JOIN"], ans:3},
+        {q:"What is normalisation in databases?", options:["Splitting a DB into servers","Organising data to reduce redundancy","Encrypting records","Indexing all columns"], ans:1},
+        {q:"Which function counts all rows in a table?", options:["SUM()","AVG()","COUNT()","MAX()"], ans:2},
+      ]
+    },
+    {
+      id:"csbs-cloud", title:"Cloud Computing for Business Applications",
+      description:"Understand cloud service models (IaaS, PaaS, SaaS), deploy business apps on AWS, and manage cost and security in the cloud.",
+      duration:"6 weeks", tags:["AWS","Cloud","SaaS"],
+      modules:[
+        { title:"Cloud Fundamentals & Service Models", video:"https://www.youtube.com/embed/a9__D53WsMs" },
+        { title:"AWS Core Services for Business", video:"https://www.youtube.com/embed/ubCNZFQZqVk" },
+        { title:"Cloud Security & Cost Management", video:"https://www.youtube.com/embed/7-31KgImGgU" },
+      ],
+      exam:[
+        {q:"What does SaaS stand for?", options:["Software as a Service","Server as a Solution","Security and Storage","Scalable App System"], ans:0},
+        {q:"Which AWS service provides object storage?", options:["EC2","RDS","S3","Lambda"], ans:2},
+        {q:"What is auto-scaling?", options:["Paying for storage","Automatically adjusting compute resources based on demand","Backing up data","Encrypting data"], ans:1},
+        {q:"What is the shared responsibility model in cloud?", options:["Both provider and customer share security duties","Only the provider handles security","Only the customer handles security","Neither party is responsible"], ans:0},
+        {q:"What does IaaS provide?", options:["Ready-to-use software","Development platforms","Virtualised computing infrastructure","Only storage"], ans:2},
+      ]
+    },
+    {
+      id:"csbs-agile", title:"Agile Project Management & Scrum",
+      description:"Learn Agile principles, Scrum framework, sprint planning, and tools like Jira to manage software and business projects effectively.",
+      duration:"4 weeks", tags:["Agile","Scrum","Jira"],
+      modules:[
+        { title:"Agile Manifesto & Principles", video:"https://www.youtube.com/embed/Z9QbYZh1YXY" },
+        { title:"Scrum Framework & Roles", video:"https://www.youtube.com/embed/9TycLR0TqFA" },
+        { title:"Sprint Planning & Jira Basics", video:"https://www.youtube.com/embed/HkiL0pfGKHg" },
+      ],
+      exam:[
+        {q:"What is a Sprint in Scrum?", options:["A final project review","A time-boxed development iteration","A deployment pipeline","A database migration"], ans:1},
+        {q:"Who owns the product backlog?", options:["Scrum Master","Developer","Product Owner","Stakeholder"], ans:2},
+        {q:"What does the Daily Scrum involve?", options:["A full project review","A 15-minute sync on progress and blockers","A client demo","A sprint retrospective"], ans:1},
+        {q:"Which is a core Agile value?", options:["Following a plan over responding to change","Contract over collaboration","Individuals and interactions over processes","Documentation over working software"], ans:2},
+        {q:"What is a Sprint Retrospective?", options:["Planning the next sprint","Reviewing and improving the team's process","Demoing work to the client","Assigning tasks"], ans:1},
+      ]
+    },
+    {
+      id:"csbs-cybersec", title:"Cybersecurity for Business Professionals",
+      description:"Understand threats, data protection laws, risk assessment, and how to build a security-aware culture in a business environment.",
+      duration:"5 weeks", tags:["Security","Risk","Compliance"],
+      modules:[
+        { title:"Cyber Threat Landscape", video:"https://www.youtube.com/embed/inWWhr5tnEA" },
+        { title:"Data Privacy & Compliance (GDPR)", video:"https://www.youtube.com/embed/qnpHaocFGTw" },
+        { title:"Risk Management & Incident Response", video:"https://www.youtube.com/embed/hpPSFP1sOZo" },
+      ],
+      exam:[
+        {q:"What is social engineering?", options:["Building enterprise software","Manipulating people to reveal confidential info","A network scanning technique","An encryption method"], ans:1},
+        {q:"What does GDPR regulate?", options:["Software licensing","Personal data protection in the EU","Network bandwidth","Cloud pricing"], ans:1},
+        {q:"What is a data breach?", options:["A failed deployment","Unauthorised access or disclosure of sensitive data","A schema error","A server timeout"], ans:1},
+        {q:"What is multi-factor authentication?", options:["Using two passwords","Verifying identity with more than one method","Encrypting data twice","Having two accounts"], ans:1},
+        {q:"What is the purpose of a firewall?", options:["Speed up internet","Block unauthorised network access","Backup data","Compress files"], ans:1},
+      ]
+    },
+    {
+      id:"csbs-aitools", title:"AI Tools for Business Productivity",
+      description:"Leverage AI-powered tools like ChatGPT, Copilot, Notion AI, and automation platforms to supercharge business workflows and decision-making.",
+      duration:"4 weeks", tags:["AI Tools","Productivity","Automation"],
+      modules:[
+        { title:"Intro to Generative AI for Business", video:"https://www.youtube.com/embed/G2fqAlgmoPo" },
+        { title:"Prompt Engineering & ChatGPT for Work", video:"https://www.youtube.com/embed/4Bdc55j80l8" },
+        { title:"AI Automation (Zapier, Make, Copilot)", video:"https://www.youtube.com/embed/s8XjEuplx_U" },
+      ],
+      exam:[
+        {q:"What is a prompt in generative AI?", options:["A database query","An instruction given to an AI model","A programming language","A cloud format"], ans:1},
+        {q:"Which is an AI-powered writing assistant?", options:["Excel","Slack","ChatGPT","GitHub"], ans:2},
+        {q:"What does Zapier do?", options:["Creates UI designs","Automates workflows between apps without code","Manages cloud servers","Processes payments"], ans:1},
+        {q:"What is AI hallucination?", options:["When AI generates art","When AI produces confident but incorrect output","When AI refuses to answer","When AI slows down"], ans:1},
+        {q:"Best practice when using AI for business decisions?", options:["Trust AI output blindly","Verify AI output with human judgement","Use AI only for creative tasks","Avoid AI in data analysis"], ans:1},
+      ]
+    },
+    {
+      id:"csbs-design", title:"UI/UX Design & Product Thinking",
+      description:"Learn user-centred design, wireframing with Figma, usability testing, and product management fundamentals.",
+      duration:"5 weeks", tags:["Figma","UX","Product"],
+      modules:[
+        { title:"User-Centred Design Principles", video:"https://www.youtube.com/embed/9BdtGjoIN4E" },
+        { title:"Wireframing & Prototyping with Figma", video:"https://www.youtube.com/embed/FTFaQWZBqQ8" },
+        { title:"Usability Testing & Product Thinking", video:"https://www.youtube.com/embed/7zOBMxRYJ7I" },
+      ],
+      exam:[
+        {q:"What does UX stand for?", options:["User Experience","Unified Extension","UI Excellence","User Execution"], ans:0},
+        {q:"What is a wireframe?", options:["A physical frame","A low-fidelity layout sketch of an interface","A network diagram","A code structure plan"], ans:1},
+        {q:"What is a user persona?", options:["A code module","A representation of a typical user's goals and behaviour","A server configuration","A KPI definition"], ans:1},
+        {q:"Which tool is commonly used for UI prototyping?", options:["VS Code","Excel","Figma","Postman"], ans:2},
+        {q:"What does A/B testing in UX mean?", options:["Testing two design versions to see which performs better","Running two servers","Comparing two databases","Testing in two languages"], ans:0},
+      ]
+    },
+    {
+      id:"csbs-finance", title:"Financial Accounting & Business Finance",
+      description:"Build literacy in financial statements, budgeting, cost analysis, and investment concepts for business and tech roles.",
+      duration:"5 weeks", tags:["Finance","Accounting","Budgeting"],
+      modules:[
+        { title:"Financial Statements & Accounting Basics", video:"https://www.youtube.com/embed/7Hm4EMzIgNQ" },
+        { title:"Budgeting & Cost Analysis", video:"https://www.youtube.com/embed/q7RUKrYDLXk" },
+        { title:"Investment & Business Valuation Basics", video:"https://www.youtube.com/embed/4SCkuE9QC7k" },
+      ],
+      exam:[
+        {q:"What does a balance sheet show?", options:["Monthly sales","A company's assets, liabilities, and equity at a point in time","Employee attendance","Inventory levels"], ans:1},
+        {q:"What is EBITDA?", options:["Earnings Before Interest, Taxes, Depreciation, and Amortisation","Estimated Business Income Tax and Deferred Assets","External Budget for IT","Equity-Based Interest Deduction"], ans:0},
+        {q:"What is working capital?", options:["Total assets","Current assets minus current liabilities","Annual revenue","Total long-term debt"], ans:1},
+        {q:"What does ROI stand for?", options:["Rate of Interest","Return on Investment","Revenue Over Income","Risk of Inflation"], ans:1},
+        {q:"What is the purpose of a cash flow statement?", options:["List employees","Track inflow and outflow of cash over a period","Show stock performance","Record fixed assets"], ans:1},
+      ]
+    },
+    {
+      id:"csbs-softskills", title:"Professional Skills for Business & Technology",
+      description:"Develop presentation, negotiation, project management, and leadership skills for a business-tech career.",
+      duration:"4 weeks", tags:["Soft Skills","Leadership","Project Management"],
+      modules:[
+        { title:"Business Communication", video:"https://www.youtube.com/embed/HAnw168huqA" },
+        { title:"Project Management Basics (Agile/Scrum)", video:"https://www.youtube.com/embed/9TycLR0TqFA" },
+        { title:"Presentation & Negotiation Skills", video:"https://www.youtube.com/embed/OqmdLcyES_Q" },
+      ],
+      exam:[
+        {q:"What is Agile methodology?", options:["A waterfall process","An iterative approach to project management","A single-phase project plan","A hardware design method"], ans:1},
+        {q:"What is a sprint in Scrum?", options:["A final project delivery","A short time-boxed development cycle","A team meeting","A type of software bug"], ans:1},
+        {q:"What skill is most important for a business presentation?", options:["Memorising slides word for word","Engaging storytelling and clarity","Using as many slides as possible","Speaking as fast as possible"], ans:1},
+        {q:"What is stakeholder management?", options:["Managing company assets","Identifying and communicating with people affected by a project","Only managing the CEO","Handling server infrastructure"], ans:1},
+        {q:"Which is a key negotiation technique?", options:["Always accepting the first offer","Understanding the other party's needs and finding mutual gain","Making threats","Avoiding eye contact"], ans:1},
+      ]
+    }
+  ],
+
+  // Default fallback for any other stream
+  "DEFAULT": [
+    {
+      id:"gen-softskills", title:"Professional Communication & Soft Skills",
+      description:"Develop workplace communication, teamwork, problem-solving, and interview readiness skills.",
+      duration:"4 weeks", tags:["Soft Skills","Communication","Career"],
+      modules:[
+        { title:"Effective Communication", video:"https://www.youtube.com/embed/HAnw168huqA" },
+        { title:"Teamwork & Leadership", video:"https://www.youtube.com/embed/OqmdLcyES_Q" },
+        { title:"Interview Preparation", video:"https://www.youtube.com/embed/HG68Ymazo18" },
+      ],
+      exam:[
+        {q:"What is active listening?", options:["Talking more than the other person","Fully concentrating on and understanding the speaker","Only hearing key words","Writing everything down"], ans:1},
+        {q:"Which is a key trait of effective teamwork?", options:["Working in isolation","Clear communication and shared goals","Avoiding conflict at all costs","Competing with teammates"], ans:1},
+        {q:"What should you research before a job interview?", options:["The interviewer's personal life","The company's mission and recent news","How to deflect difficult questions","Your salary expectations only"], ans:1},
+        {q:"Which is an example of non-verbal communication?", options:["Sending an email","Body language and eye contact","Writing a report","Making a phone call"], ans:1},
+        {q:"What is the STAR method used for?", options:["Salary negotiation","Structuring interview answers","Time management","Team building"], ans:1},
+      ]
+    },
+    {
+      id:"gen-python", title:"Python Basics",
+      description:"An introductory course in Python programming covering variables, loops, functions, and file I/O.",
+      duration:"5 weeks", tags:["Python","Programming","Basics"],
+      modules:[
+        { title:"Python Fundamentals", video:"https://www.youtube.com/embed/rfscVS0vtbw" },
+        { title:"Functions & Modules", video:"https://www.youtube.com/embed/9Os0o3wzS_I" },
+      ],
+      exam:[
+        {q:"Which keyword defines a function in Python?", options:["func","define","def","function"], ans:2},
+        {q:"What is the output of print(2**3)?", options:["6","8","9","5"], ans:1},
+        {q:"Which data type stores key-value pairs?", options:["List","Tuple","Dictionary","Set"], ans:2},
+        {q:"How do you create a comment in Python?", options:["//","/* */","#","--"], ans:2},
+        {q:"What does len() return?", options:["Last element","Data type","Length of an object","Random value"], ans:2},
+      ]
+    }
+  ]
+};
+
+// Helper: get courses for a stream
+function getCoursesForStream(stream) {
+  if (!stream) return STREAM_COURSES["DEFAULT"];
+  const s = (stream || '').toLowerCase();
+  // Keyword-based mapping for degree/stream strings
+  if (s.includes('business systems') || s.includes('csbs')) return STREAM_COURSES["CSBS"];
+  if (s.includes('artificial intelligence') || s.includes('machine learning') || s.includes('ai') || s.includes('aiml')) return STREAM_COURSES["AI&ML"];
+  if (s.includes('information technology') || s.includes(' it ') || s === 'it') return STREAM_COURSES["IT"];
+  // Exact key match
+  for (const k of Object.keys(STREAM_COURSES)) {
+    if (k.toLowerCase() === s) return STREAM_COURSES[k];
+  }
+  // Partial match fallback
+  for (const k of Object.keys(STREAM_COURSES)) {
+    if (s.includes(k.toLowerCase()) || k.toLowerCase().includes(s)) return STREAM_COURSES[k];
+  }
+  return STREAM_COURSES["DEFAULT"];
+}
+
+// ─── LOCALDB (localStorage-backed database) ────────────────────────────────
+const DB = {
+  _key: 'skilltn_db',
+  _data: null,
+
+  load() {
+    if (!this._data) {
+      try {
+        this._data = JSON.parse(localStorage.getItem(this._key)) || { students:{} };
+      } catch(e) { this._data = { students:{} }; }
+    }
+    return this._data;
+  },
+
+  save() {
+    try {
+      localStorage.setItem(this._key, JSON.stringify(this._data));
+    } catch(e) { console.warn('DB save failed', e); }
+  },
+
+  getStudent(email) {
+    return this.load().students[email] || null;
+  },
+
+  saveStudent(email, data) {
+    this.load().students[email] = { ...data, _savedAt: new Date().toISOString() };
+    this.save();
+  },
+
+  updateStudent(email, patch) {
+    const existing = this.getStudent(email) || {};
+    this.saveStudent(email, { ...existing, ...patch });
+  }
+};
+
+// ─── STATE ────────────────────────────────────────────────
+let currentUser   = null;
+let activeCourse  = null;
+let activeModule  = 0;
+let examAnswers   = {};
+let examSubmitted = false;
+let tabSwitchCount= 0;
+let examActive    = false;
+let pdfUploaded   = false;
+let STREAM_COURSE_LIST = [];   // set per stream at init
+
+// ─── INIT ─────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  const raw = sessionStorage.getItem('currentUser');
+
+  // If no session, use the first STUDENTS entry as demo (or redirect if in production)
+  let sessionData = {};
+  if (!raw) {
+    // Standalone / preview mode: use demo student instead of redirecting
+    if (typeof STUDENTS !== 'undefined' && STUDENTS.length > 0) {
+      sessionData = { ...STUDENTS[0], role: 'student' };
+    } else {
+      // Truly no data at all — still don't crash, just show empty state
+      sessionData = { id:'guest', name:'Guest Student', email:'guest@skilltn.in',
+        regNo:'—', college:'', district:'—', degree:'B.Tech', stream:'IT',
+        cgpa:'—', role:'student' };
+    }
+  } else {
+    try { sessionData = JSON.parse(raw); } catch(e) {}
+    if (sessionData.role !== 'student') {
+      // Wrong role — fall back to demo rather than crashing
+      sessionData = { ...STUDENTS[0], role: 'student' };
+    }
+  }
+
+  // Merge hardcoded STUDENTS data if available (from data.js)
+  let merged = { ...sessionData };
+  if (typeof STUDENTS !== 'undefined') {
+    const hc = STUDENTS.find(s => s.email === sessionData.email);
+    if (hc) merged = { ...hc, role: 'student' };
+  }
+
+  // Merge with DB-saved data — hardcoded STUDENTS always wins if richer
+  const dbData = DB.getStudent(merged.email);
+  if (dbData) {
+    const hcEnrolled = merged.enrolledCourses || [];
+    const hcResults  = merged.testResults || [];
+    merged = {
+      ...merged,
+      enrolledCourses:    (dbData.enrolledCourses||[]).length > hcEnrolled.length ? dbData.enrolledCourses : hcEnrolled,
+      testResults:        (dbData.testResults||[]).length > hcResults.length ? dbData.testResults : hcResults,
+      interestedCompanies:(merged.interestedCompanies && merged.interestedCompanies.length) ? merged.interestedCompanies : (dbData.interestedCompanies||[]),
+      interestedRoles:    (merged.interestedRoles && merged.interestedRoles.length) ? merged.interestedRoles : (dbData.interestedRoles||[]),
+      uploadedCerts:      (dbData.uploadedCerts||[]).length > (merged.uploadedCerts||[]).length ? dbData.uploadedCerts : (merged.uploadedCerts||[]),
+      profilePic:         dbData.profilePic || merged.profilePic || null,
+    };
+  }
+
+  currentUser = merged;
+
+  // Determine stream-based course list
+  STREAM_COURSE_LIST = getCoursesForStream(currentUser.stream || currentUser.degree || '');
+
+  // Persist to DB
+  DB.saveStudent(currentUser.email, currentUser);
+
+  updateThemeBtn(document.documentElement.getAttribute('data-theme') || 'light');
+  initSidebar();
+  initDashboard();
+  initProfile();
+  initCourses();
+});
+
+// Tab switch proctoring
+document.addEventListener('visibilitychange', () => {
+  if (!examActive) return;
+  if (document.hidden) {
+    tabSwitchCount++;
+    if (tabSwitchCount >= 3) triggerMalpractice();
+  }
+});
+
+function triggerMalpractice() {
+  examActive = false;
+  const admin = (typeof ADMINS !== 'undefined') ? ADMINS.find(a => a.college === currentUser.college) : null;
+  document.getElementById('adminContactEmail').textContent = admin ? admin.email : 'admin@college.edu.in';
+  document.getElementById('malpracticeOverlay').classList.remove('hidden');
+  if (typeof MALPRACTICE_LOG !== 'undefined') {
+    MALPRACTICE_LOG.push({ studentId: currentUser.id, studentName: currentUser.name, courseId: activeCourse?.id, courseName: activeCourse?.title, college: currentUser.college, time: new Date().toLocaleString() });
+  }
+}
+
+// ─── PERSIST HELPER ───────────────────────────────────────
+function persistUser() {
+  sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+  DB.saveStudent(currentUser.email, currentUser);
+}
+
+// ─── SIDEBAR ──────────────────────────────────────────────
+function initSidebar() {
+  document.getElementById('sidebarName').textContent = currentUser.name || '—';
+  const av = document.getElementById('sidebarAvatar');
+  if (currentUser.profilePic) {
+    av.innerHTML = `<img src="${currentUser.profilePic}" style="width:100%;height:100%;object-fit:cover;"/>`;
+  } else {
+    av.textContent = (currentUser.name || '?')[0];
+  }
+}
+
+function showSection(name, btn) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function logout() { sessionStorage.clear(); window.location.href = 'index.html'; }
+
+// ─── DASHBOARD ────────────────────────────────────────────
+function initDashboard() {
+  const results = currentUser.testResults || [];
+  const passed  = results.filter(r => r.passed).length;
+  const avg     = results.length ? Math.round(results.reduce((a,r)=>a+r.score,0)/results.length) : 0;
+
+  document.getElementById('statCards').innerHTML = `
+    <div class="stat-card"><div class="label">Enrolled Courses</div><div class="value">${(currentUser.enrolledCourses||[]).length}</div></div>
+    <div class="stat-card"><div class="label">Tests Passed</div><div class="value" style="color:var(--success)">${passed}</div></div>
+    <div class="stat-card"><div class="label">Avg Score</div><div class="value">${avg}%</div><div class="progress-bar"><div class="progress-fill" style="width:${avg}%"></div></div></div>
+    <div class="stat-card"><div class="label">CGPA</div><div class="value" style="color:var(--accent)">${currentUser.cgpa || '—'}</div></div>
+  `;
+
+  const list = document.getElementById('testResultsList');
+  if (!results.length) { list.innerHTML = '<p style="color:var(--muted)">No test results yet.</p>'; return; }
+  list.innerHTML = results.map(r => {
+    const c = STREAM_COURSE_LIST.find(x => x.id === r.courseId);
+    return `<div class="result-row">
+      <div>
+        <div style="font-weight:600">${c?.title || r.courseId}</div>
+        <div style="font-size:0.8rem;color:var(--muted)">Score: ${r.score}/100 · Cert ID: <strong style="color:var(--accent)">${r.certId || '—'}</strong></div>
+      </div>
+      <span class="pill ${r.passed?'passed':'failed'}">${r.passed?'Passed':'Failed'}</span>
+    </div>`;
+  }).join('');
+
+  renderUploadedCerts();
+}
+
+function renderUploadedCerts() {
+  const certs = currentUser.uploadedCerts || [];
+  document.getElementById('uploadedCertsList').innerHTML = certs.length
+    ? '<p style="font-size:0.85rem;color:var(--muted)">Uploaded certificates:</p>' + certs.map(c=>`<span class="badge">${c}</span>`).join('')
+    : '<p style="font-size:0.85rem;color:var(--muted)">No certificates uploaded yet.</p>';
+}
+
+function uploadCertDashboard() {
+  const file = document.getElementById('certUploadInput').files[0];
+  if (!file) return showPopup('Notice','No File','Please select a certificate PDF to upload.');
+  currentUser.uploadedCerts = currentUser.uploadedCerts || [];
+  currentUser.uploadedCerts.push(file.name);
+  persistUser();
+  showPopup('Certificate Uploaded','Success','Your certificate has been added to your dashboard profile.');
+  renderUploadedCerts();
+}
+
+// ─── PROFILE ──────────────────────────────────────────────
+function initProfile() {
+  const college = (typeof COLLEGES !== 'undefined') ? COLLEGES.find(c => c.id === currentUser.college) : null;
+  document.getElementById('profileName').textContent     = currentUser.name || '—';
+  document.getElementById('profileDegree').textContent   = currentUser.degree || 'B.Tech';
+  document.getElementById('profileCgpa').textContent     = `CGPA: ${currentUser.cgpa || '—'}`;
+  document.getElementById('profileCollege').textContent  = college?.name || currentUser.college || '—';
+  document.getElementById('profileDistrict').textContent = currentUser.district || '—';
+  document.getElementById('profileRegNo').textContent    = currentUser.regNo || '—';
+  document.getElementById('profileEmail').textContent    = currentUser.email || '—';
+  document.getElementById('profileStream').textContent   = currentUser.stream || currentUser.degree || '—';
+  document.getElementById('profileAvatarText').textContent = (currentUser.name || '?')[0];
+
+  // Restore profile pic
+  if (currentUser.profilePic) {
+    const img = document.getElementById('profileAvatarImg');
+    img.src = currentUser.profilePic;
+    img.style.display = 'block';
+    document.getElementById('profileAvatarText').style.display = 'none';
+  }
+
+  // Courses undertaken
+  const enrolled = (currentUser.enrolledCourses || []).map(id => STREAM_COURSE_LIST.find(c=>c.id===id)).filter(Boolean);
+  document.getElementById('profileCourses').innerHTML = enrolled.length
+    ? enrolled.map(c=>`<span class="badge">${c.title}</span>`).join('')
+    : '<span style="color:var(--muted);font-size:0.88rem">No courses enrolled yet.</span>';
+
+  // AI Analysis
+  const results = currentUser.testResults || [];
+  const avg = results.length ? Math.round(results.reduce((a,r)=>a+r.score,0)/results.length) : 0;
+  document.getElementById('aiAnalysis').textContent = results.length
+    ? `Average score across ${results.length} test(s): ${avg}/100. ${getScoreAnalysis(avg)}`
+    : 'No test results yet. Complete a course and exam to receive your AI-powered performance analysis.';
+
+  renderTags('companies', currentUser.interestedCompanies || []);
+  renderTags('roles', currentUser.interestedRoles || []);
+}
+
+// ── Profile photo validation & AI-check prompt ──
+function handleProfilePic(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) return showPopup('Invalid File','Error','Please upload an image file (JPG, PNG, etc.).');
+
+  // Check file size (max 5MB)
+  if (file.size > 5 * 1024 * 1024) return showPopup('File Too Large','Error','Please upload an image smaller than 5 MB.');
+
+  // Check extension
+  const allowedExts = ['jpg','jpeg','png','webp'];
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (!allowedExts.includes(ext)) return showPopup('Unsupported Format','Error','Only JPG, PNG, and WEBP images are accepted.');
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    // Show confirmation dialog before applying
+    if (!confirm(
+      'PROFILE PHOTO REQUIREMENTS\n\n' +
+      'By uploading, you confirm this photo:\n' +
+      '  - Is front-facing with face clearly visible\n' +
+      '  - Has a neutral/plain background\n' +
+      '  - Shows professional attire\n\n' +
+      'This photo will be REJECTED if it is:\n' +
+      '  - A selfie or casual photo\n' +
+      '  - Animated, cartoon, or AI-generated\n' +
+      '  - A group photo\n' +
+      '  - Wearing sunglasses, hats, or face coverings\n' +
+      '  - A fake or impersonated identity\n\n' +
+      'Does your photo meet these requirements?'
+    )) {
+      event.target.value = '';
+      return;
+    }
+
+    const img = document.getElementById('profileAvatarImg');
+    img.src = e.target.result;
+    img.style.display = 'block';
+    document.getElementById('profileAvatarText').style.display = 'none';
+
+    // Save to user data
+    currentUser.profilePic = e.target.result;
+    persistUser();
+    initSidebar(); // update sidebar avatar
+
+    showPopup('Photo Updated','Success','Your profile photo has been saved. It is subject to admin review for compliance.');
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleFileUpload(type, event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const el = document.getElementById(type === 'resume' ? 'resumeStatus' : 'coverStatus');
+  el.style.display = 'inline-block';
+  el.className = 'pill enrolled';
+  el.textContent = file.name + ' uploaded';
+}
+
+function renderTags(type, arr) {
+  const wrap = document.getElementById(type + 'Tags');
+  wrap.innerHTML = arr.map(t => `<div class="tag">${t}<button onclick="removeTag('${type}','${t.replace(/'/g,'\\'+'\'')}')">&times;</button></div>`).join('');
+}
+
+function addTag(type, e) {
+  if (e.key !== 'Enter') return;
+  const input = document.getElementById(type === 'companies' ? 'companyInput' : 'rolesInput');
+  const val = input.value.trim();
+  if (!val) return;
+  if (type === 'companies') {
+    currentUser.interestedCompanies = currentUser.interestedCompanies || [];
+    currentUser.interestedCompanies.push(val);
+    renderTags('companies', currentUser.interestedCompanies);
+  } else {
+    currentUser.interestedRoles = currentUser.interestedRoles || [];
+    currentUser.interestedRoles.push(val);
+    renderTags('roles', currentUser.interestedRoles);
+  }
+  input.value = '';
+}
+
+function removeTag(type, val) {
+  if (type === 'companies') currentUser.interestedCompanies = (currentUser.interestedCompanies||[]).filter(t=>t!==val);
+  else currentUser.interestedRoles = (currentUser.interestedRoles||[]).filter(t=>t!==val);
+  renderTags(type, type === 'companies' ? currentUser.interestedCompanies : currentUser.interestedRoles);
+}
+
+function savePreferences() {
+  persistUser();
+  showPopup('Saved','Success','Your preferences have been updated and saved.');
+}
+
+// ─── COURSES ──────────────────────────────────────────────
+function initCourses() {
+  // Show stream badge
+  const streamLabel = currentUser.stream || currentUser.degree || 'General';
+  document.getElementById('streamBadgeWrap').innerHTML =
+    `<div class="stream-badge">Stream: ${streamLabel}</div>
+     <p style="color:var(--muted);font-size:0.83rem;margin-bottom:18px;">Courses curated for your stream.</p>`;
+
+  const grid = document.getElementById('courseCardsGrid');
+  grid.innerHTML = STREAM_COURSE_LIST.map(c => {
+    const enrolled = (currentUser.enrolledCourses || []).includes(c.id);
+    const result   = (currentUser.testResults || []).find(r => r.courseId === c.id);
+    const tagsHtml = (c.tags||[]).map(t=>`<span style="font-size:0.7rem;padding:2px 8px;background:var(--bg2);border:1px solid var(--border);border-radius:2px;color:var(--muted)">${t}</span>`).join(' ');
+    return `<div class="course-card" onclick="openCourse('${c.id}')">
+      <h4>${c.title}</h4>
+      <p>${c.description}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;">${tagsHtml}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="pill ${enrolled?'enrolled':'available'}">${enrolled?'Enrolled':'Available'}</span>
+        ${result ? `<span class="pill ${result.passed?'passed':'failed'}">${result.score}/100</span>` : `<span style="font-size:0.8rem;color:var(--muted)">${c.duration}</span>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openCourse(id) {
+  activeCourse  = STREAM_COURSE_LIST.find(c => c.id === id);
+  if (!activeCourse) return;
+  activeModule  = 0;
+  examAnswers   = {};
+  examSubmitted = false;
+  tabSwitchCount= 0;
+  pdfUploaded   = false;
+
+  if (!(currentUser.enrolledCourses || []).includes(id)) {
+    currentUser.enrolledCourses = currentUser.enrolledCourses || [];
+    currentUser.enrolledCourses.push(id);
+    persistUser();
+    initCourses(); initProfile();
+  }
+
+  document.getElementById('coursesListView').style.display = 'none';
+  document.getElementById('courseDetailView').style.display = 'block';
+  renderCourseDetail();
+}
+
+function backToCourses() {
+  examActive = false;
+  document.getElementById('coursesListView').style.display = 'block';
+  document.getElementById('courseDetailView').style.display = 'none';
+}
+
+function renderCourseDetail() {
+  const c = activeCourse;
+  const result = (currentUser.testResults || []).find(r => r.courseId === c.id);
+  document.getElementById('courseDetailContent').innerHTML = `
+    <h2>${c.title}</h2>
+    <p style="color:var(--muted);margin-bottom:24px;">${c.description} &middot; ${c.duration}</p>
+    <div style="display:grid;grid-template-columns:220px 1fr;gap:20px;">
+      <div>
+        <h3 style="margin-bottom:12px;">Modules</h3>
+        <div class="module-list">
+          ${c.modules.map((m,i)=>`<div class="module-item ${i===activeModule?'active':''}" onclick="selectModule(${i})">
+            <div class="mtitle">${i+1}. ${m.title}</div>
+          </div>`).join('')}
+          <div class="module-item ${activeModule===c.modules.length?'active':''}" onclick="selectModule(${c.modules.length})">
+            <div class="mtitle">Final Review</div>
+            <div class="msub">Upload case study PDF</div>
+          </div>
+          <div class="module-item ${activeModule===c.modules.length+1?'active':''}" onclick="selectModule(${c.modules.length+1})">
+            <div class="mtitle">Exam</div>
+            <div class="msub">${result ? `Score: ${result.score}/100` : 'Not attempted'}</div>
+          </div>
+        </div>
+      </div>
+      <div id="moduleContent"></div>
+    </div>
+  `;
+  renderModuleContent();
+}
+
+function selectModule(idx) {
+  activeModule = idx;
+  renderCourseDetail();
+}
+
+function renderModuleContent() {
+  const c   = activeCourse;
+  const el  = document.getElementById('moduleContent');
+  const result = (currentUser.testResults || []).find(r => r.courseId === c.id);
+
+  if (activeModule < c.modules.length) {
+    const m = c.modules[activeModule];
+    el.innerHTML = `<h3>${m.title}</h3>
+      <div class="video-wrap"><iframe src="${m.video}?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <button class="btn" onclick="selectModule(${activeModule+1})">Next</button>`;
+  } else if (activeModule === c.modules.length) {
+    el.innerHTML = `<h3>Final Review</h3>
+      <p style="color:var(--muted);margin-bottom:16px;font-size:0.9rem;">Upload your research/case study PDF to unlock the exam.</p>
+      <input type="file" id="pdfReviewInput" accept=".pdf" style="margin-bottom:16px;"/>
+      <br/><button class="btn" onclick="submitPdfReview()">Submit PDF & Unlock Exam</button>
+      ${pdfUploaded ? '<p style="color:var(--success);margin-top:10px;">PDF submitted. You can now take the exam.</p>' : ''}`;
+  } else {
+    if (!pdfUploaded) {
+      el.innerHTML = `<div style="background:rgba(248,113,113,0.08);border:1px solid var(--error);border-radius:10px;padding:20px;">
+        <h3 style="color:var(--error)">Exam Locked</h3>
+        <p style="color:var(--muted);margin-top:8px;">Please complete the Final Review (upload PDF) first to unlock the exam.</p></div>`;
+      return;
+    }
+    if (result) { renderExamResult(result); return; }
+    renderExam();
+  }
+}
+
+function submitPdfReview() {
+  const file = document.getElementById('pdfReviewInput')?.files[0];
+  if (!file) return showPopup('No File','Notice','Please upload your case study PDF first.');
+  if (!file.name.endsWith('.pdf')) return showPopup('Wrong Format','Error','Only PDF files are accepted.');
+  pdfUploaded = true;
+  renderCourseDetail();
+  showPopup('PDF Submitted','Success','Your case study has been received. The exam is now unlocked.');
+}
+
+function renderExam() {
+  examActive = true;
+  tabSwitchCount = 0;
+  const c = activeCourse;
+  const el = document.getElementById('moduleContent');
+  el.innerHTML = `
+    <h3>${c.title} — Exam</h3>
+    <p style="color:var(--warn);font-size:0.82rem;margin-bottom:20px;">Warning: Do NOT switch tabs. 3 tab switches = automatic disqualification.</p>
+    <div id="examQuestions">
+      ${c.exam.map((q,qi)=>`<div class="exam-q">
+        <div class="qtext">Q${qi+1}. ${q.q}</div>
+        ${q.options.map((opt,oi)=>`<button class="option-btn" id="opt_${qi}_${oi}" onclick="selectAnswer(${qi},${oi})">${opt}</button>`).join('')}
+      </div>`).join('')}
+    </div>
+    <button class="btn" onclick="submitExam()" style="margin-top:8px;">Submit Exam</button>
+  `;
+}
+
+function selectAnswer(qi, oi) {
+  examAnswers[qi] = oi;
+  const q = activeCourse.exam[qi];
+  q.options.forEach((_,i) => {
+    const b = document.getElementById(`opt_${qi}_${i}`);
+    if (b) b.classList.toggle('selected', i === oi);
+  });
+}
+
+function submitExam() {
+  if (!examActive) return;
+  const answered = Object.keys(examAnswers).length;
+  if (answered < activeCourse.exam.length) return showPopup('Incomplete','Notice','Please answer all questions before submitting.');
+  examActive = false;
+
+  let score = 0;
+  activeCourse.exam.forEach((q, qi) => {
+    if (examAnswers[qi] === q.ans) score += 20;
+    q.options.forEach((_, oi) => {
+      const b = document.getElementById(`opt_${qi}_${oi}`);
+      if (!b) return;
+      if (oi === q.ans) b.classList.add('correct');
+      else if (oi === examAnswers[qi]) b.classList.add('wrong');
+    });
+  });
+
+  const passed = score >= 50;
+  const certId = passed ? `SKTN-2024-${activeCourse.id.toUpperCase()}-${(currentUser.id||'S0').toUpperCase()}` : null;
+  const newResult = { courseId: activeCourse.id, score, total: 100, passed, certId, malpractice: false };
+  currentUser.testResults = currentUser.testResults || [];
+  // Remove any old result for this course before adding new
+  currentUser.testResults = currentUser.testResults.filter(r => r.courseId !== activeCourse.id);
+  currentUser.testResults.push(newResult);
+  persistUser();
+  initDashboard();
+
+  setTimeout(() => renderExamResult(newResult), 400);
+}
+
+function renderExamResult(result) {
+  examActive = false;
+  const el = document.getElementById('moduleContent');
+  el.innerHTML = `
+    <h3>Exam Results</h3>
+    <div class="cert-box">
+      <div style="font-size:2rem;margin-bottom:8px;">${result.passed ? '[Pass]' : '[Fail]'}</div>
+      <h3>${result.passed ? 'Congratulations!' : 'Better luck next time'}</h3>
+      <div style="font-size:2.4rem;font-family:'Cormorant Garamond',serif;font-weight:800;margin:12px 0;color:${result.passed?'var(--success)':'var(--error)'};">${result.score}/100</div>
+      ${result.passed ? `<div class="cert-id">CERT ID: ${result.certId}</div>` : ''}
+      <p>${getScoreAnalysis(result.score)}</p>
+    </div>
+    ${result.passed ? `
+      <button class="btn success" onclick="downloadCertificate('${result.certId}')">Download Certificate</button>
+    ` : `<button class="btn secondary" onclick="retakeExam()">Retake Exam</button>`}
+  `;
+}
+
+function downloadCertificate(certId) {
+  const student = currentUser;
+  const course  = activeCourse;
+  const collegeName = (typeof COLLEGES !== 'undefined') ? (COLLEGES.find(c=>c.id===student.college)?.name || student.college) : student.college;
+  const content = `
+SKILLTN — CERTIFICATE OF COMPLETION
+=====================================
+Certificate ID: ${certId}
+Student Name  : ${student.name}
+Register No.  : ${student.regNo}
+Course        : ${course.title}
+Stream        : ${student.stream || student.degree || '—'}
+College       : ${collegeName}
+CGPA          : ${student.cgpa}
+Issued By     : SkillTN — Tamil Nadu Skill Development Platform
+Date          : ${new Date().toLocaleDateString()}
+=====================================
+This certificate verifies that the above-named student has
+successfully completed the ${course.title} course on SkillTN.
+  `.trim();
+  const blob = new Blob([content], { type: 'text/plain' });
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = `${certId}.txt`;
+  a.click();
+  showPopup('Certificate Downloaded','Success','Certificate downloaded. Please upload it in your dashboard to add it to your profile.');
+}
+
+function retakeExam() {
+  currentUser.testResults = (currentUser.testResults||[]).filter(r=>r.courseId!==activeCourse.id);
+  examAnswers   = {};
+  examSubmitted = false;
+  tabSwitchCount= 0;
+  pdfUploaded   = false;
+  persistUser();
+  renderCourseDetail();
+}
+
+// ─── UTILS ────────────────────────────────────────────────
+function getScoreAnalysis(score) {
+  if (score >= 90) return 'Outstanding performance. You demonstrate expert-level understanding of this subject.';
+  if (score >= 75) return 'Strong performance. You have a solid grasp of the core concepts.';
+  if (score >= 50) return 'Good effort. Review the weaker areas to improve further.';
+  return 'Keep practicing. Revisit the course modules and retake the exam when ready.';
+}
+
+function showPopup(title, icon, msg) {
+  document.getElementById('popupIcon').textContent  = '';
+  document.getElementById('popupTitle').textContent = title;
+  document.getElementById('popupMsg').textContent   = msg;
+  document.getElementById('popup').classList.remove('hidden');
+}
+function closePopup() { document.getElementById('popup').classList.add('hidden'); }
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('skilltn_theme', next);
+  updateThemeBtn(next);
+}
+function updateThemeBtn(theme) {
+  const moonSVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+  const sunSVG  = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+  const btn = document.getElementById('themeToggleBtn');
+  if (!btn) return;
+  btn.innerHTML = (theme === 'dark' ? sunSVG + '<span>Light Mode</span>' : moonSVG + '<span>Dark Mode</span>');
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  updateThemeBtn(document.documentElement.getAttribute('data-theme') || 'light');
+});
+</script>
+<script src="cursor.js"></script>
+</body>
+</html>

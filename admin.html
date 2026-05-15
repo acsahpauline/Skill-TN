@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SkillTN — College Admin Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root[data-theme="light"] {
+    --bg:      #F7F5F0;
+    --bg2:     #EFECE5;
+    --surface: #FFFFFF;
+    --surface2:#F2EFE9;
+    --border:  #DDD9CF;
+    --border2: #C8C2B4;
+    --accent:  #1A4D6B;
+    --accent2: #C05C2E;
+    --accent-glow: rgba(26,77,107,0.10);
+    --text:    #16140F;
+    --text2:   #4A4438;
+    --muted:   #8C8070;
+    --success: #2E7D5A;
+    --error:   #B03A2E;
+    --warn:    #9B7A28;
+    --gold:    #9B7A28;
+    --radius:  4px;
+    --shadow:  0 2px 24px rgba(22,20,15,0.10);
+  }
+  :root[data-theme="dark"] {
+    --bg:      #0F0E0B;
+    --bg2:     #161410;
+    --surface: #1C1A15;
+    --surface2:#222019;
+    --border:  #2C2920;
+    --border2: #3A3628;
+    --accent:  #5B93B8;
+    --accent2: #D4784A;
+    --accent-glow: rgba(91,147,184,0.12);
+    --text:    #EDE9DF;
+    --text2:   #A89E8C;
+    --muted:   #6A6050;
+    --success: #4CAF82;
+    --error:   #D4695A;
+    --warn:    #C4A050;
+    --gold:    #C4A050;
+    --radius:  4px;
+    --shadow:  0 4px 40px rgba(0,0,0,0.5);
+  }
+
+  /* Grain overlay */
+  body::after {
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:0.025;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'DM Sans',sans-serif;
+    background:var(--bg);color:var(--text);
+    min-height:100vh;display:flex;
+    transition:background 0.3s,color 0.3s;
+    overflow-x:hidden;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar{
+    width:248px;min-height:100vh;
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    padding:28px 16px;
+    display:flex;flex-direction:column;gap:4px;
+    position:fixed;top:0;left:0;
+    transition:background 0.3s,border-color 0.3s;
+  }
+  .sidebar .brand{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:700;font-size:1.55rem;letter-spacing:0.5px;
+    padding:0 8px 20px;
+    border-bottom:1px solid var(--border);
+    margin-bottom:10px;color:var(--text);
+  }
+  .sidebar .brand .logo-accent{color:var(--accent);font-style:italic;}
+  .sidebar .portal-label{
+    font-size:0.68rem;letter-spacing:1.8px;text-transform:uppercase;
+    color:var(--muted);padding:0 8px 16px;font-weight:600;
+  }
+
+  .nav-btn{
+    display:flex;align-items:center;gap:10px;
+    padding:9px 12px;border-radius:var(--radius);
+    cursor:pointer;font-size:0.86rem;
+    color:var(--text2);transition:all 0.2s;
+    border:none;background:none;
+    width:100%;text-align:left;
+    font-family:'DM Sans',sans-serif;font-weight:500;letter-spacing:0.2px;
+  }
+  .nav-btn:hover{background:var(--bg2);color:var(--text);}
+  .nav-btn.active{background:var(--accent-glow);color:var(--accent);border-left:2px solid var(--accent);padding-left:10px;}
+
+  .notif-badge{
+    display:inline-block;background:var(--error);color:#fff;
+    border-radius:2px;padding:1px 7px;
+    font-size:0.68rem;font-weight:700;margin-left:auto;letter-spacing:0.3px;
+  }
+
+  .sidebar-footer{margin-top:auto;padding-top:16px;border-top:1px solid var(--border);}
+  .user-chip{display:flex;align-items:center;gap:10px;padding:10px 8px;}
+  .avatar{
+    width:34px;height:34px;border-radius:var(--radius);
+    background:var(--accent2);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:0.85rem;color:#fff;flex-shrink:0;
+  }
+  .user-chip .info .uname{font-size:0.83rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .user-chip .info .urole{font-size:0.69rem;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase;}
+
+  .sidebar-action-btn{
+    width:100%;padding:8px 12px;margin-top:6px;
+    background:none;border:1px solid var(--border);
+    border-radius:var(--radius);color:var(--muted);
+    cursor:pointer;font-size:0.8rem;font-family:'DM Sans',sans-serif;
+    transition:all 0.2s;display:flex;align-items:center;gap:8px;font-weight:500;
+  }
+  .sidebar-action-btn:hover{border-color:var(--border2);color:var(--text);}
+  .sidebar-action-btn.logout:hover{border-color:var(--error);color:var(--error);}
+  
+
+  /* ── Main ── */
+  .main{margin-left:248px;flex:1;padding:36px 40px;min-height:100vh;}
+  .page-section{display:none;}
+  .page-section.active{display:block;}
+
+  /* ── Cards ── */
+  .card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:28px;margin-bottom:20px;
+    transition:background 0.3s,border-color 0.3s;
+  }
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:24px;}
+  .stat-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:20px 22px;
+    transition:background 0.3s,border-color 0.3s;
+  }
+  .stat-card .label{
+    font-size:0.7rem;color:var(--muted);text-transform:uppercase;
+    letter-spacing:1.2px;margin-bottom:8px;font-weight:600;
+  }
+  .stat-card .value{
+    font-family:'Cormorant Garamond',serif;
+    font-size:2.4rem;font-weight:700;line-height:1;
+  }
+
+  /* ── Headings ── */
+  h2{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.8rem;margin-bottom:20px;color:var(--text);}
+  h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:1.25rem;margin-bottom:12px;color:var(--text);}
+  h4{font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.95rem;color:var(--text);}
+
+  /* ── Table ── */
+  table{width:100%;border-collapse:collapse;}
+  th{
+    text-align:left;font-size:0.68rem;color:var(--muted);
+    text-transform:uppercase;letter-spacing:1.2px;
+    padding:10px 12px;border-bottom:1px solid var(--border);font-weight:600;
+  }
+  td{padding:12px;border-bottom:1px solid var(--border);font-size:0.86rem;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:var(--bg2);}
+
+  /* ── Badges ── */
+  .badge{display:inline-block;padding:3px 10px;border-radius:2px;font-size:0.7rem;font-weight:600;letter-spacing:0.4px;}
+  .badge.red{background:rgba(176,58,46,0.12);color:var(--error);border:1px solid rgba(176,58,46,0.25);}
+  .badge.green{background:rgba(46,125,90,0.12);color:var(--success);border:1px solid rgba(46,125,90,0.25);}
+  .badge.blue{background:var(--accent-glow);color:var(--accent);border:1px solid rgba(26,77,107,0.2);}
+
+  /* ── Notifications ── */
+  .notif-item{padding:14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:12px;}
+  .notif-item:last-child{border-bottom:none;}
+  .notif-item .icon{font-size:1.2rem;flex-shrink:0;margin-top:2px;}
+  .notif-item .content .title{font-weight:600;font-size:0.88rem;}
+  .notif-item .content .sub{font-size:0.78rem;color:var(--muted);margin-top:3px;}
+
+  /* ── Buttons ── */
+  .btn{
+    padding:10px 22px;background:var(--accent);border:none;
+    border-radius:var(--radius);color:#fff;
+    font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.86rem;
+    letter-spacing:0.3px;cursor:pointer;
+    transition:opacity 0.2s,transform 0.15s;
+    display:inline-flex;align-items:center;gap:7px;
+  }
+  .btn:hover{opacity:0.85;transform:translateY(-1px);}
+  .btn.secondary{background:transparent;border:1px solid var(--border);color:var(--text);}
+  .btn.secondary:hover{border-color:var(--border2);}
+  .btn.danger{background:var(--error);}
+
+  /* ── Info grid ── */
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .info-item label{
+    display:block;font-size:0.68rem;color:var(--muted);
+    margin-bottom:4px;text-transform:uppercase;letter-spacing:1px;font-weight:600;
+  }
+  .info-item p{font-size:0.92rem;font-weight:500;}
+
+  /* ── Popup ── */
+  .popup-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;z-index:999;backdrop-filter:blur(8px);}
+  .popup-overlay.hidden{display:none;}
+  .popup-box{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:32px 36px;
+    max-width:440px;width:90%;text-align:center;box-shadow:var(--shadow);
+  }
+  .popup-box .popup-icon{font-size:2.4rem;margin-bottom:12px;}
+  .popup-box h3{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.4rem;margin-bottom:8px;}
+  .popup-box p{color:var(--muted);font-size:0.88rem;line-height:1.6;}
+  .popup-close{
+    margin-top:20px;padding:10px 28px;background:var(--accent);
+    border:none;border-radius:var(--radius);color:#fff;
+    font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;font-size:0.88rem;
+  }
+
+  /* ── Employer request card ── */
+  /* ── Employer request card ── */
+  .employer-request-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:24px;margin-bottom:16px;
+    transition:border-color 0.2s,box-shadow 0.2s;
+  }
+  .employer-request-card:hover{border-color:var(--border2);box-shadow:var(--shadow);}
+  .employer-request-card .card-header{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    margin-bottom:18px;
+  }
+  .employer-request-card .company-name{
+    font-family:'Cormorant Garamond',serif;font-weight:700;
+    font-size:1.35rem;color:var(--text);margin-bottom:3px;
+  }
+  .employer-request-card .company-email{font-size:0.8rem;color:var(--muted);}
+  .employer-request-card .ctc-badge{
+    background:rgba(46,125,90,0.1);border:1px solid rgba(46,125,90,0.3);
+    color:var(--success);border-radius:2px;padding:5px 14px;
+    font-size:0.78rem;font-weight:700;letter-spacing:0.5px;white-space:nowrap;
+  }
+  .req-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;}
+  .req-detail-item label{
+    display:block;font-size:0.67rem;color:var(--muted);
+    text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:4px;
+  }
+  .req-detail-item p{font-size:0.88rem;font-weight:500;line-height:1.5;}
+  .req-description{
+    background:var(--bg2);border:1px solid var(--border);
+    border-radius:var(--radius);padding:14px 16px;
+    font-size:0.86rem;color:var(--text2);line-height:1.7;margin-bottom:18px;
+  }
+  .req-requirements{margin-bottom:18px;}
+  .req-requirements label{
+    display:block;font-size:0.67rem;color:var(--muted);
+    text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:8px;
+  }
+  .req-tag{
+    display:inline-block;padding:3px 12px;margin:3px 4px 3px 0;
+    background:var(--accent-glow);border:1px solid rgba(26,77,107,0.2);
+    border-radius:2px;font-size:0.76rem;color:var(--accent);font-weight:500;
+  }
+  .req-card-footer{
+    display:flex;align-items:center;justify-content:space-between;
+    padding-top:16px;border-top:1px solid var(--border);
+  }
+  .req-timestamp{font-size:0.76rem;color:var(--muted);}
+  .divider{border:none;border-top:1px solid var(--border);margin:20px 0;}
+  /* ── Reply modal ── */
+  .reply-modal-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,0.55);
+    display:flex;align-items:center;justify-content:center;
+    z-index:1000;backdrop-filter:blur(8px);
+  }
+  .reply-modal-overlay.hidden{display:none;}
+  .reply-modal-box{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:32px 36px;
+    max-width:520px;width:92%;box-shadow:var(--shadow);
+  }
+  .reply-modal-box h3{
+    font-family:'Cormorant Garamond',serif;font-weight:700;
+    font-size:1.4rem;margin-bottom:4px;
+  }
+  .reply-modal-box .reply-to{font-size:0.82rem;color:var(--muted);margin-bottom:20px;}
+  .reply-modal-box label{
+    display:block;font-size:0.7rem;color:var(--muted);
+    text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:6px;
+  }
+  .reply-modal-box textarea{
+    width:100%;padding:12px 14px;
+    background:var(--bg2);border:1px solid var(--border);
+    border-radius:var(--radius);color:var(--text);
+    font-family:'DM Sans',sans-serif;font-size:0.9rem;
+    outline:none;resize:vertical;min-height:130px;
+    transition:border-color 0.2s;margin-bottom:16px;
+  }
+  .reply-modal-box textarea:focus{border-color:var(--accent);}
+  .reply-modal-box select{
+    width:100%;padding:10px 14px;
+    background:var(--bg2);border:1px solid var(--border);
+    border-radius:var(--radius);color:var(--text);
+    font-family:'DM Sans',sans-serif;font-size:0.9rem;
+    outline:none;margin-bottom:20px;transition:border-color 0.2s;
+  }
+  .reply-modal-box select:focus{border-color:var(--accent);}
+  .reply-modal-actions{display:flex;gap:10px;justify-content:flex-end;}
+
+  @media(max-width:768px){.sidebar{display:none;}.main{margin-left:0;padding:24px 16px;}}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="brand">Skill<span class="logo-accent">TN</span></div>
+  <div class="portal-label">Admin Portal</div>
+  <button class="nav-btn active" onclick="showSection('dashboard',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    <span>Dashboard</span>
+  </button>
+  <button class="nav-btn" onclick="showSection('profile',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <span>My Profile</span>
+  </button>
+  <button class="nav-btn" onclick="showSection('notifications',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    <span>Notifications</span>
+    <span class="notif-badge" id="notifBadge">0</span>
+  </button>
+  <button class="nav-btn" onclick="showSection('students',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+    <span>Students</span>
+  </button>
+  <button class="nav-btn" onclick="showSection('placement',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+    <span>Placement Requests</span>
+  </button>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="avatar" id="sidebarAvatar">A</div>
+      <div class="info">
+        <div class="uname" id="sidebarName">—</div>
+        <div class="urole">Administrator</div>
+      </div>
+    </div>
+    
+    <button class="sidebar-action-btn" onclick="toggleTheme()" id="themeToggleBtn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <span id="themeLabel">Dark Mode</span>
+    </button>
+    <button class="sidebar-action-btn logout" onclick="logout()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </button>
+  </div>
+</nav>
+
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <section class="page-section active" id="sec-dashboard">
+    <h2>Admin Dashboard</h2>
+    <div class="card-grid" id="adminStats"></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3>Department-wise Overview</h3>
+        <button class="btn" onclick="downloadDeptPDF()"> Download PDF</button>
+      </div>
+      <table id="deptTable">
+        <thead><tr><th>Department</th><th>Students</th><th>Tests Passed</th><th>Avg CGPA</th><th>Top Student</th></tr></thead>
+        <tbody id="deptTableBody"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Department Rankings</h3>
+      <div id="deptRankings"></div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="page-section" id="sec-profile">
+    <h2>My Profile</h2>
+    <div class="card">
+      <div class="info-grid">
+        <div class="info-item"><label>Name</label><p id="adminName">—</p></div>
+        <div class="info-item"><label>Email</label><p id="adminEmail">—</p></div>
+        <div class="info-item"><label>College</label><p id="adminCollege">—</p></div>
+        <div class="info-item"><label>District</label><p id="adminDistrict">—</p></div>
+        <div class="info-item"><label>Role</label><p>College Administrator</p></div>
+        <div class="info-item"><label>Students Under Supervision</label><p id="adminStudentCount">—</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOTIFICATIONS -->
+  <section class="page-section" id="sec-notifications">
+    <h2>Notifications</h2>
+    <div class="card">
+      <div id="notifList"></div>
+    </div>
+  </section>
+
+  <!-- STUDENTS -->
+  <section class="page-section" id="sec-students">
+    <h2>Student Management</h2>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3>All Students — <span id="collegeNameLabel">—</span></h3>
+        <button class="btn" onclick="downloadAllStudentsPDF()"> Download All Data</button>
+      </div>
+      <table>
+        <thead><tr><th>Name</th><th>Reg No.</th><th>Dept</th><th>CGPA</th><th>Tests</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="studentsTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PLACEMENT REQUESTS -->
+  <section class="page-section" id="sec-placement">
+    <h2>Placement Requests</h2>
+    <div id="placementRequestsList"></div>
+  </section>
+
+</main>
+
+
+<!-- Reply Modal -->
+<div class="reply-modal-overlay hidden" id="replyModal">
+  <div class="reply-modal-box">
+    <h3>Reply to Placement Request</h3>
+    <p class="reply-to" id="replyModalTo"></p>
+    <label>Response Status</label>
+    <select id="replyStatus">
+      <option value="accepted">Accepted — We will proceed with this drive</option>
+      <option value="reviewing">Under Review — Shortlisting students</option>
+      <option value="scheduled">Drive Scheduled — Awaiting confirmation</option>
+      <option value="declined">Declined — Not suitable at this time</option>
+    </select>
+    <label>Message to Employer</label>
+    <textarea id="replyMessage" placeholder="Write your response to the employer here..."></textarea>
+    <div class="reply-modal-actions">
+      <button class="btn secondary" onclick="closeReplyModal()">Cancel</button>
+      <button class="btn" onclick="sendReply()">Send Reply</button>
+    </div>
+  </div>
+</div>
+
+<!-- Popup -->
+<div class="popup-overlay hidden" id="popup">
+  <div class="popup-box">
+    <div class="popup-icon" id="popupIcon"></div>
+    <h3 id="popupTitle">Info</h3>
+    <p id="popupMsg"></p>
+    <button class="popup-close" onclick="closePopup()">OK</button>
+  </div>
+</div>
+
+<!-- ① load data first -->
+<script src="data.js"></script>
+
+
+
+<!-- ③ page logic -->
+<script>
+let currentAdmin = null;
+let myStudents   = [];
+
+// ── Demo placement requests (declared early so updateNotifBadge can reference it) ──
+const DEMO_PLACEMENT_REQUESTS = [
+  {
+    id: "pr1",
+    company: "Infosys Limited",
+    email: "campus.hiring@infosys.com",
+    description: "Infosys is conducting a campus recruitment drive for fresh graduates across all engineering disciplines. We are looking for motivated individuals who are passionate about technology and innovation. Selected candidates will undergo a 3-month paid training program at our Global Education Centre before being assigned to live projects. This is a great opportunity to kickstart your career with one of India's leading IT firms.",
+    ctc: "4.5 LPA",
+    roles: ["Systems Engineer", "Operations Executive", "Technology Analyst"],
+    requirements: ["B.Tech / B.E. in any discipline", "CGPA >= 6.5", "No active backlogs", "Strong communication skills", "Basic programming knowledge (any language)", "2024 / 2025 pass-out batch"],
+    driveDate: "15 June 2025",
+    time: "2 May 2025, 10:30 AM",
+    replied: false
+  },
+  {
+    id: "pr2",
+    company: "Cognizant Technology Solutions",
+    email: "talent.acquisition@cognizant.com",
+    description: "Cognizant is inviting applications from final-year students for the role of Programmer Analyst Trainee. The role involves working on client-facing software projects in domains like banking, healthcare, and retail. Shortlisted candidates will appear for an online aptitude test followed by a technical and HR interview. Cognizant offers a dynamic work environment, global exposure, and a robust learning ecosystem.",
+    ctc: "4.0 LPA",
+    roles: ["Programmer Analyst Trainee", "Associate – IT"],
+    requirements: ["B.Tech CSE / IT / ECE / EEE preferred", "CGPA >= 7.0", "No history of malpractice", "Proficiency in at least one programming language", "Willingness to relocate", "2025 pass-out only"],
+    driveDate: "22 June 2025",
+    time: "3 May 2025, 2:15 PM",
+    replied: false
+  },
+  {
+    id: "pr3",
+    company: "Wipro Technologies",
+    email: "campus@wipro.com",
+    description: "Wipro Technologies is inviting final-year engineering students for the Elite National Talent Hunt (ENITH) program. Selected candidates will work on cutting-edge projects in cloud, cybersecurity, and digital transformation. Wipro offers a structured 45-day onboarding program, mentorship from senior engineers, and access to Wipro's global learning platform.",
+    ctc: "3.5 LPA",
+    roles: ["Project Engineer", "Associate Consultant", "Technical Support Engineer"],
+    requirements: ["B.Tech in any engineering discipline", "CGPA >= 6.0", "Consistent academic record", "Basic programming knowledge", "2025 pass-out batch"],
+    driveDate: "28 June 2025",
+    time: "5 May 2025, 11:00 AM",
+    replied: false
+  },
+  {
+    id: "pr4",
+    company: "HCL Technologies",
+    email: "talent@hcltech.com",
+    description: "HCL Technologies is conducting a campus recruitment drive under its TechBee and FRESHER programs. Candidates will be evaluated on aptitude, technical knowledge, and communication. HCL provides competitive pay, flexible work culture, and a fast-track career growth path with global project opportunities.",
+    ctc: "4.2 LPA",
+    roles: ["Software Engineer", "Systems Analyst", "Graduate Engineer Trainee"],
+    requirements: ["B.Tech / B.E. (CSE, IT, ECE, EEE, Mech)", "CGPA >= 6.5", "No backlogs at time of joining", "Good communication skills", "2024 / 2025 batch"],
+    driveDate: "5 July 2025",
+    time: "6 May 2025, 3:45 PM",
+    replied: false
+  },
+  {
+    id: "pr5",
+    company: "Zoho Corporation",
+    email: "careers@zohocorp.com",
+    description: "Zoho Corporation, one of India's most successful product companies, is recruiting for its Chennai and Coimbatore offices. Zoho is known for its unique, bond-free work culture and strong product ownership model. Selected candidates will join Zoho's rigorous in-house training program before being deployed to product teams. No experience required — only curiosity and commitment.",
+    ctc: "5.0 LPA",
+    roles: ["Software Developer", "UI Designer", "QA Engineer", "Technical Writer"],
+    requirements: ["B.Tech CSE / IT / AI-DS preferred", "CGPA >= 7.5", "Strong logical reasoning", "Portfolio or side project preferred", "2025 pass-out only"],
+    driveDate: "12 July 2025",
+    time: "7 May 2025, 9:30 AM",
+    replied: false
+  },
+  {
+    id: "pr6",
+    company: "Capgemini India",
+    email: "freshers@capgemini.com",
+    description: "Capgemini India is hiring fresh graduates under its LEAP (Learning, Engagement, and Accelerated Performance) program. Shortlisted candidates will go through a three-stage selection process: online assessment, group discussion, and HR interview. Capgemini offers extensive learning resources, global mobility options, and a collaborative work environment.",
+    ctc: "4.0 LPA",
+    roles: ["Analyst", "Associate Consultant", "Automation Tester", "Cloud Practitioner"],
+    requirements: ["B.Tech in any stream", "CGPA >= 6.5", "No active backlogs", "Team player with good communication", "2024 / 2025 pass-out batch"],
+    driveDate: "19 July 2025",
+    time: "8 May 2025, 1:00 PM",
+    replied: false
+  }
+];
+
+window.addEventListener('DOMContentLoaded', () => {
+  // apply saved theme (shared key with landing + student pages)
+  const savedTheme = localStorage.getItem('skilltn_theme') || 'light';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  updateThemeBtn(savedTheme);
+
+  const raw = sessionStorage.getItem('currentUser');
+  if (!raw) return window.location.href = 'index.html';
+  currentAdmin = JSON.parse(raw);
+  if (currentAdmin.role !== 'admin') return window.location.href = 'index.html';
+
+  const hc = ADMINS.find(a => a.email === currentAdmin.email);
+  if (hc) currentAdmin = { ...hc, role: 'admin' };
+
+  myStudents = STUDENTS.filter(s => s.college === currentAdmin.college);
+
+  initSidebar();
+  initDashboard();
+  initProfile();
+  initNotifications();
+  initStudents();
+  initPlacements();
+
+  // apply saved language AFTER page content is rendered
+});
+
+function initSidebar() {
+  document.getElementById('sidebarName').textContent   = currentAdmin.name;
+  document.getElementById('sidebarAvatar').textContent = currentAdmin.name[0];
+  updateNotifBadge();
+}
+
+function updateNotifBadge() {
+  const malCount = MALPRACTICE_LOG.filter(m => m.college === currentAdmin.college).length;
+  document.getElementById('notifBadge').textContent = malCount + PLACEMENT_REQUESTS.length + DEMO_PLACEMENT_REQUESTS.length;
+}
+
+function showSection(name, btn) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function logout() { sessionStorage.clear(); window.location.href = 'index.html'; }
+
+function initDashboard() {
+  const totalTests = myStudents.reduce((a,s) => a + (s.testResults||[]).length, 0);
+  const passed     = myStudents.reduce((a,s) => a + (s.testResults||[]).filter(r=>r.passed).length, 0);
+  const malCount   = MALPRACTICE_LOG.filter(m => m.college === currentAdmin.college).length;
+
+  document.getElementById('adminStats').innerHTML = `
+    <div class="stat-card"><div class="label">Total Students</div><div class="value">${myStudents.length}</div></div>
+    <div class="stat-card"><div class="label">Tests Completed</div><div class="value">${totalTests}</div></div>
+    <div class="stat-card"><div class="label">Tests Passed</div><div class="value" style="color:var(--success)">${passed}</div></div>
+    <div class="stat-card"><div class="label">Malpractice Cases</div><div class="value" style="color:var(--error)">${malCount}</div></div>
+  `;
+
+  const depts = {};
+  myStudents.forEach(s => {
+    if (!depts[s.department]) depts[s.department] = [];
+    depts[s.department].push(s);
+  });
+
+  document.getElementById('deptTableBody').innerHTML = Object.entries(depts).map(([dept, students]) => {
+    const p = students.reduce((a,s) => a + (s.testResults||[]).filter(r=>r.passed).length, 0);
+    const avgCgpa = (students.reduce((a,s)=>a+s.cgpa,0)/students.length).toFixed(2);
+    const top = [...students].sort((a,b)=>b.cgpa-a.cgpa)[0];
+    return `<tr>
+      <td>${dept}</td>
+      <td>${students.length}</td>
+      <td><span class="badge green">${p}</span></td>
+      <td>${avgCgpa}</td>
+      <td>${top.name} (${top.cgpa})</td>
+    </tr>`;
+  }).join('');
+
+  const sorted = [...myStudents].sort((a,b)=>b.cgpa-a.cgpa);
+  document.getElementById('deptRankings').innerHTML = `
+    <table>
+      <thead><tr><th>Rank</th><th>Student</th><th>Department</th><th>CGPA</th><th>Courses</th></tr></thead>
+      <tbody>${sorted.map((s,i)=>`<tr>
+        <td><strong style="color:var(--accent)">#${i+1}</strong></td>
+        <td>${s.name}</td>
+        <td>${s.department}</td>
+        <td style="color:var(--success);font-weight:700">${s.cgpa}</td>
+        <td>${(s.enrolledCourses||[]).length}</td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+}
+
+function initProfile() {
+  const college = COLLEGES.find(c => c.id === currentAdmin.college);
+  document.getElementById('adminName').textContent         = currentAdmin.name;
+  document.getElementById('adminEmail').textContent        = currentAdmin.email;
+  document.getElementById('adminCollege').textContent      = college?.name || currentAdmin.college;
+  document.getElementById('adminDistrict').textContent     = college?.district || '—';
+  document.getElementById('adminStudentCount').textContent = myStudents.length;
+}
+
+function initNotifications() {
+  const malEvents   = MALPRACTICE_LOG.filter(m => m.college === currentAdmin.college);
+  const passedTests = myStudents.reduce((a,s) => {
+    (s.testResults||[]).filter(r=>r.passed).forEach(r => {
+      const c = COURSES.find(x=>x.id===r.courseId);
+      a.push({ student: s.name, course: c?.title || r.courseId });
+    });
+    return a;
+  }, []);
+
+  const items = [
+    ...malEvents.map(m  => ({ icon:'', title:`Malpractice: ${m.studentName}`,          sub:`Course: ${m.courseName} · ${m.time}`, type:'red'   })),
+    ...passedTests.map(p => ({ icon:'', title:`${p.student} passed ${p.course}`,        sub:'Test completed successfully',         type:'green' })),
+    ...[...DEMO_PLACEMENT_REQUESTS, ...PLACEMENT_REQUESTS].map(r=>({ title:`Placement request from ${r.company}`, sub:`CTC: ${r.ctc} — Drive: ${r.driveDate||'TBD'}`, type:'blue' })),
+  ];
+
+  const list = document.getElementById('notifList');
+  list.innerHTML = items.length
+    ? items.map(n => `<div class="notif-item">
+        <div class="icon">${n.icon}</div>
+        <div class="content">
+          <div class="title">${n.title}</div>
+          <div class="sub">${n.sub}</div>
+        </div>
+        <span class="badge ${n.type}" style="margin-left:auto;white-space:nowrap">${n.type==='red'?'Malpractice':n.type==='green'?'Passed':'Placement'}</span>
+      </div>`).join('')
+    : '<p style="color:var(--muted);text-align:center;padding:20px;">No notifications yet.</p>';
+}
+
+function initStudents() {
+  const college = COLLEGES.find(c => c.id === currentAdmin.college);
+  document.getElementById('collegeNameLabel').textContent = college?.name || '';
+  document.getElementById('studentsTableBody').innerHTML  = myStudents.map(s => {
+    const passed  = (s.testResults||[]).filter(r=>r.passed).length;
+    const malFlag = MALPRACTICE_LOG.find(m=>m.studentId===s.id);
+    return `<tr>
+      <td>${s.name}</td>
+      <td>${s.regNo}</td>
+      <td>${s.department}</td>
+      <td style="color:var(--accent);font-weight:700">${s.cgpa}</td>
+      <td>${(s.testResults||[]).length} (${passed} passed)</td>
+      <td>${malFlag ? '<span class="badge red">Malpractice</span>' : '<span class="badge green">Clean</span>'}</td>
+      <td><button class="btn secondary" style="padding:6px 14px;font-size:0.8rem;" onclick="downloadStudentPDF('${s.id}')"> Download</button></td>
+    </tr>`;
+  }).join('');
+}
+
+
+
+function initPlacements() {
+  const allRequests = [...DEMO_PLACEMENT_REQUESTS, ...PLACEMENT_REQUESTS];
+  const list = document.getElementById('placementRequestsList');
+  if (!allRequests.length) {
+    list.innerHTML = '<p style="color:var(--muted);font-size:0.9rem;">No placement requests yet.</p>';
+    return;
+  }
+  list.innerHTML = allRequests.map(r => {
+    const statusBadge = r.replied
+      ? `<span class="badge green">Replied</span>`
+      : `<span class="badge blue">Pending Reply</span>`;
+    const reqTags = (r.requirements || []).map(req => `<span class="req-tag">${req}</span>`).join('');
+    const roleTags = (r.roles || []).map(role => `<span class="req-tag">${role}</span>`).join('');
+    return `<div class="employer-request-card" id="card-${r.id}">
+      <div class="card-header">
+        <div>
+          <div class="company-name">${r.company}</div>
+          <div class="company-email">${r.email}</div>
+        </div>
+        <div class="ctc-badge">CTC: ${r.ctc}</div>
+      </div>
+      <div class="req-description">${r.description}</div>
+      <div class="req-detail-grid">
+        <div class="req-detail-item">
+          <label>Drive Date</label>
+          <p>${r.driveDate || '—'}</p>
+        </div>
+        <div class="req-detail-item">
+          <label>Received</label>
+          <p>${r.time}</p>
+        </div>
+      </div>
+      <div class="req-requirements">
+        <label>Roles Hiring For</label>
+        <div>${roleTags}</div>
+      </div>
+      <div class="req-requirements">
+        <label>Eligibility Requirements</label>
+        <div>${reqTags}</div>
+      </div>
+      <div class="req-card-footer">
+        <span class="req-timestamp">${statusBadge}</span>
+        <div style="display:flex;gap:10px;">
+          <button class="btn secondary" style="padding:8px 18px;font-size:0.82rem;" onclick="downloadStudentPDF_forEmployer('${r.id}')">Recommend Student</button>
+          <button class="btn" style="padding:8px 18px;font-size:0.82rem;" onclick="openReplyModal('${r.id}','${r.company}','${r.email}')">Reply</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+let _replyTargetId = null;
+
+function openReplyModal(reqId, company, email) {
+  _replyTargetId = reqId;
+  document.getElementById('replyModalTo').textContent = 'To: ' + company + ' — ' + email;
+  document.getElementById('replyMessage').value = '';
+  document.getElementById('replyStatus').value = 'accepted';
+  document.getElementById('replyModal').classList.remove('hidden');
+}
+
+function closeReplyModal() {
+  document.getElementById('replyModal').classList.add('hidden');
+  _replyTargetId = null;
+}
+
+function sendReply() {
+  const msg = document.getElementById('replyMessage').value.trim();
+  if (!msg) { showPopup('Notice', 'Empty Message', 'Please write a message before sending.'); return; }
+  const status = document.getElementById('replyStatus').value;
+  const statusLabel = { accepted:'Accepted', reviewing:'Under Review', scheduled:'Drive Scheduled', declined:'Declined' }[status];
+
+  // Mark as replied
+  const req = DEMO_PLACEMENT_REQUESTS.find(r => r.id === _replyTargetId);
+  if (req) req.replied = true;
+  const card = document.getElementById('card-' + _replyTargetId);
+  if (card) {
+    const badge = card.querySelector('.req-timestamp');
+    if (badge) badge.innerHTML = '<span class="badge green">Replied</span>';
+  }
+  closeReplyModal();
+  showPopup('Reply Sent', 'Success', `Your reply (${statusLabel}) has been sent to the employer.`);
+}
+
+function downloadStudentPDF_forEmployer(reqId) {
+  showPopup('Recommend Student', 'Info', 'Use the Download button on a student row in the Students section to export their profile PDF, then forward it to the employer.');
+}
+
+function downloadStudentPDF(studentId) {
+  const s = myStudents.find(x=>x.id===studentId);
+  if (!s) return;
+  const college = COLLEGES.find(c=>c.id===s.college);
+  const content = `
+SKILLTN — STUDENT PROFILE REPORT
+======================================
+Name         : ${s.name}
+Register No. : ${s.regNo}
+Email        : ${s.email}
+College      : ${college?.name}
+District     : ${s.district}
+Department   : ${s.department}
+CGPA         : ${s.cgpa}
+Degree       : ${s.degree}
+
+Enrolled Courses:
+${(s.enrolledCourses||[]).map(id => '- ' + (COURSES.find(c=>c.id===id)?.title||id)).join('\n')}
+
+Test Results:
+${(s.testResults||[]).map(r => `- ${COURSES.find(c=>c.id===r.courseId)?.title||r.courseId}: ${r.score}/100 ${r.passed?'PASSED':'FAILED'} ${r.certId?'| Cert: '+r.certId:''}`).join('\n')}
+
+Interested Roles    : ${(s.interestedRoles||[]).join(', ') || '—'}
+Interested Companies: ${(s.interestedCompanies||[]).join(', ') || '—'}
+
+Malpractice Flag: ${MALPRACTICE_LOG.find(m=>m.studentId===s.id) ? 'YES' : 'NO'}
+======================================
+Generated by SkillTN Admin Portal
+  `.trim();
+  const blob = new Blob([content],{type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${s.name.replace(/ /g,'_')}_Profile.txt`;
+  a.click();
+  showPopup('','Downloaded!',`${s.name}'s profile has been downloaded.`);
+}
+
+function downloadAllStudentsPDF() {
+  const college = COLLEGES.find(c=>c.id===currentAdmin.college);
+  const content = `SKILLTN — DEPARTMENT-WISE STUDENT REPORT\n${college?.name}\n${'='.repeat(50)}\n\n` +
+    myStudents.map((s,i) => `${i+1}. ${s.name} | ${s.department} | CGPA: ${s.cgpa} | Tests: ${(s.testResults||[]).length}`).join('\n');
+  const blob = new Blob([content],{type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${college?.name.replace(/ /g,'_')}_Students.txt`;
+  a.click();
+}
+
+function downloadDeptPDF() {
+  downloadAllStudentsPDF();
+  showPopup('','Report Downloaded','Department-wise student data has been exported.');
+}
+
+function recommendStudent(reqId) {
+  showPopup('','Recommend Student','Please upload and submit a student profile PDF to send to the employer. Use the "Download" button on the student row to get the PDF first.');
+}
+
+function showPopup(icon, title, msg) {
+  document.getElementById('popupIcon').textContent  = icon;
+  document.getElementById('popupTitle').textContent = title;
+  document.getElementById('popupMsg').textContent   = msg;
+  document.getElementById('popup').classList.remove('hidden');
+}
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('skilltn_theme', next);
+  updateThemeBtn(next);
+}
+function updateThemeBtn(theme) {
+  const moonSVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+  const sunSVG  = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+  const btn = document.getElementById('themeToggleBtn');
+  if (!btn) return;
+  btn.innerHTML = theme === 'dark'
+    ? sunSVG + '<span>Light Mode</span>'
+    : moonSVG + '<span>Dark Mode</span>';
+}
+function closePopup() { document.getElementById('popup').classList.add('hidden'); }
+</script>
+<script src="cursor.js"></script>
+</body>
+</html>

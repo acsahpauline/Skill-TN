@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SkillTN — Employer Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root[data-theme="light"] {
+    --bg:      #F7F5F0;
+    --bg2:     #EFECE5;
+    --surface: #FFFFFF;
+    --surface2:#F2EFE9;
+    --border:  #DDD9CF;
+    --border2: #C8C2B4;
+    --accent:  #1A4D6B;
+    --accent2: #C05C2E;
+    --accent-glow: rgba(26,77,107,0.10);
+    --text:    #16140F;
+    --text2:   #4A4438;
+    --muted:   #8C8070;
+    --success: #2E7D5A;
+    --success-bg: rgba(46,125,90,0.10);
+    --gold:    #9B7A28;
+    --radius:  4px;
+    --shadow:  0 2px 24px rgba(22,20,15,0.10);
+    --error:   #B94040;
+    --error-bg: rgba(185,64,64,0.08);
+    --warn:    #8C6914;
+  }
+  :root[data-theme="dark"] {
+    --bg:      #0F0E0B;
+    --bg2:     #161410;
+    --surface: #1C1A15;
+    --surface2:#222019;
+    --border:  #2C2920;
+    --border2: #3A3628;
+    --accent:  #5B93B8;
+    --accent2: #D4784A;
+    --accent-glow: rgba(91,147,184,0.12);
+    --text:    #EDE9DF;
+    --text2:   #A89E8C;
+    --muted:   #6A6050;
+    --success: #4CAF82;
+    --success-bg: rgba(76,175,130,0.10);
+    --gold:    #C4A050;
+    --radius:  4px;
+    --shadow:  0 4px 40px rgba(0,0,0,0.5);
+    --error:   #D4614A;
+    --error-bg: rgba(212,97,74,0.08);
+    --warn:    #C4A050;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    transition: background 0.3s, color 0.3s;
+    overflow-x: hidden;
+  }
+
+  /* Grain overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 232px;
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 0 0 24px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    transition: background 0.3s, border-color 0.3s;
+  }
+
+  .sidebar-brand {
+    padding: 20px 20px 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .brand-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    display: block;
+  }
+  .brand-logo em { color: var(--accent); font-style: italic; }
+  .brand-sub {
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  .nav-section-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 12px 20px 6px;
+  }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 20px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text2);
+    transition: all 0.18s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    border-left: 2px solid transparent;
+  }
+  .nav-btn:hover { color: var(--text); background: var(--bg2); }
+  .nav-btn.active {
+    color: var(--accent);
+    background: var(--accent-glow);
+    border-left-color: var(--accent);
+    font-weight: 600;
+  }
+  .nav-btn svg { flex-shrink: 0; opacity: 0.75; }
+  .nav-btn.active svg { opacity: 1; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px 20px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .user-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 0 12px;
+  }
+  .avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--accent2);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.88rem;
+    flex-shrink: 0;
+  }
+  .user-chip .uname { font-size: 0.85rem; font-weight: 600; color: var(--text); line-height: 1.2; }
+  .user-chip .urole { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .sidebar-actions { display: flex; gap: 6px; }
+  .icon-btn {
+    flex: 1;
+    padding: 7px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .icon-btn:hover { border-color: var(--border2); color: var(--text2); }
+  .icon-btn.danger:hover { border-color: var(--error); color: var(--error); }
+  .theme-icon-btn {
+    width: 32px; height: 32px; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    flex: unset;
+  }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: 232px;
+    flex: 1;
+    padding: 36px 40px;
+    min-height: 100vh;
+  }
+
+  .page-section { display: none; }
+  .page-section.active { display: block; }
+
+  /* ── PAGE HEADER ── */
+  .page-header { margin-bottom: 28px; }
+  .page-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .page-header p { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+  }
+  .stat-card .label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .stat-card .value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+
+  /* ── TABLE ── */
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  thead th {
+    text-align: left;
+    padding: 8px 12px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text2); }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--bg2); }
+
+  /* ── INPUTS ── */
+  input[type=text], input[type=email], input[type=password], select {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input::placeholder { color: var(--muted); opacity: 0.7; }
+  input:focus, select:focus { border-color: var(--accent); }
+  select option { background: var(--bg); color: var(--text); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 9px 18px;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { opacity: 0.85; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn.secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text2);
+  }
+  .btn.secondary:hover { border-color: var(--border2); color: var(--text); }
+  .btn.danger { background: var(--error); }
+  .btn.accent2 { background: var(--accent2); }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 2px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .badge.blue {
+    background: var(--accent-glow);
+    color: var(--accent);
+    border: 1px solid rgba(91,147,184,0.25);
+  }
+  .badge.green {
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid rgba(46,125,90,0.2);
+  }
+
+  /* ── COLLEGE CARDS ── */
+  .college-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .college-card:hover { border-color: var(--accent); }
+  .college-card h4 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.92rem;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .college-card p { font-size: 0.82rem; color: var(--muted); }
+
+  .college-detail {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-top: 20px;
+  }
+
+  .alumni-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .alumni-row:last-child { border-bottom: none; }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .info-item label {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+  }
+  .info-item p { font-size: 0.92rem; font-weight: 500; color: var(--text); }
+
+  /* ── POPUP ── */
+  .popup-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9998;
+    backdrop-filter: blur(6px);
+  }
+  .popup-overlay.hidden { display: none; }
+  .popup-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    max-width: 480px; width: 90%;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .popup-box .popup-icon { font-size: 2.2rem; margin-bottom: 12px; }
+  .popup-box h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .popup-box p { color: var(--muted); font-size: 0.88rem; line-height: 1.6; }
+  .popup-close {
+    margin-top: 20px;
+    padding: 10px 28px;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .popup-close:hover { opacity: 0.85; }
+
+  /* ── VERIFY ── */
+  .verify-result { border-radius: var(--radius); padding: 20px; margin-top: 16px; text-align: center; }
+  .verify-result.valid { background: var(--success-bg); border: 1px solid rgba(46,125,90,0.25); }
+  .verify-result.invalid { background: var(--error-bg); border: 1px solid rgba(185,64,64,0.2); }
+
+  .contact-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+
+  /* ── SEARCH BAR ── */
+  .search-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+  .search-bar input { flex: 1; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* ── LANG BTN ── */
+  .lang-btn {
+    padding: 7px 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 5px;
+    width: 100%;
+    margin-bottom: 10px;
+    justify-content: center;
+  }
+  .lang-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .sidebar { width: 200px; }
+    .main { margin-left: 200px; padding: 24px 20px; }
+  }
+  @media (max-width: 580px) {
+    .sidebar { transform: translateX(-100%); }
+    .main { margin-left: 0; }
+  }
+
+  /* ── ZOHO BRAND WATERMARK ── */
+  .main::before {
+    content: 'zoho';
+    position: fixed;
+    bottom: 48px;
+    right: 52px;
+    font-size: 9rem;
+    font-weight: 900;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: -4px;
+    color: #E2450C;
+    opacity: 0.045;
+    pointer-events: none;
+    z-index: 0;
+    user-select: none;
+    text-transform: lowercase;
+  }
+  .main > * { position: relative; z-index: 1; }
+
+  /* ── HIRING ACTIVITY ── */
+  .activity-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .activity-row:last-child { border-bottom: none; }
+  .activity-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .activity-dot.green { background: var(--success); }
+  .activity-dot.blue  { background: var(--accent); }
+  .activity-dot.gold  { background: var(--gold); }
+  .activity-text { font-size: 0.875rem; color: var(--text2); line-height: 1.5; }
+  .activity-text strong { color: var(--text); }
+  .activity-time { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <a href="landing.html" class="brand-logo">Skill<em>TN</em></a>
+    <div class="brand-sub">Employer Portal</div>
+  </div>
+
+  <div class="nav-section-label">Navigation</div>
+  <button class="nav-btn active" onclick="showSection('dashboard',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Dashboard
+  </button>
+  <button class="nav-btn" onclick="showSection('profile',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    My Profile
+  </button>
+  <button class="nav-btn" onclick="showSection('colleges',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Browse Colleges
+  </button>
+  <button class="nav-btn" onclick="showSection('verify',this)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    Verify Certificate
+  </button>
+
+  <div class="sidebar-footer">
+
+    <div class="user-chip">
+      <div class="avatar" id="sidebarAvatar">E</div>
+      <div>
+        <div class="uname" id="sidebarName">—</div>
+        <div class="urole">Employer</div>
+      </div>
+    </div>
+    <div class="sidebar-actions">
+      <button class="icon-btn theme-icon-btn" id="themeToggle" onclick="toggleTheme()" title="Toggle theme"></button>
+      <button class="icon-btn danger" onclick="logout()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <section class="page-section active" id="sec-dashboard">
+    <div class="page-header">
+      <h2>Company Dashboard</h2>
+      <p>Talent pipeline, alumni network, and hiring activity — powered by SkillTN</p>
+    </div>
+
+    <div class="card-grid" id="empStats"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+      <!-- Hiring Activity -->
+      <div class="card" style="margin-bottom:0;">
+        <h3>Recent Hiring Activity</h3>
+        <div class="activity-row">
+          <div class="activity-dot green"></div>
+          <div>
+            <div class="activity-text"><strong>Priya Krishnamurthy</strong> (PSG Tech) accepted offer — <strong>AI/ML Engineer</strong></div>
+            <div class="activity-time">2 days ago · CGPA 9.2 · 3 certs</div>
+          </div>
+        </div>
+        <div class="activity-row">
+          <div class="activity-dot blue"></div>
+          <div>
+            <div class="activity-text"><strong>Rithika Sundaram</strong> (Anna University) shortlisted — <strong>Cloud Solutions Architect</strong></div>
+            <div class="activity-time">4 days ago · CGPA 9.6 · 4 certs</div>
+          </div>
+        </div>
+        <div class="activity-row">
+          <div class="activity-dot gold"></div>
+          <div>
+            <div class="activity-text">Campus drive scheduled with <strong>NIT Trichy</strong> — <strong>Full Stack Developer</strong></div>
+            <div class="activity-time">6 days ago · 12 candidates shortlisted</div>
+          </div>
+        </div>
+        <div class="activity-row">
+          <div class="activity-dot green"></div>
+          <div>
+            <div class="activity-text"><strong>Aravind Selvam</strong> (PSG Tech) cleared technical round — <strong>React Developer</strong></div>
+            <div class="activity-time">1 week ago · CGPA 8.4</div>
+          </div>
+        </div>
+        <div class="activity-row">
+          <div class="activity-dot blue"></div>
+          <div>
+            <div class="activity-text">Placement drive confirmed with <strong>SSN College of Engineering</strong></div>
+            <div class="activity-time">2 weeks ago · 8 roles · 200+ applicants expected</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Talent -->
+      <div class="card" style="margin-bottom:0;">
+        <h3>Top Talent Spotlight</h3>
+        <table>
+          <thead><tr><th>Name</th><th>College</th><th>CGPA</th><th>Certs</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Rithika Sundaram</strong></td><td style="font-size:0.8rem;color:var(--muted)">Anna Univ.</td><td><strong style="color:var(--accent)">9.6</strong></td><td><span class="badge green">4</span></td></tr>
+            <tr><td><strong>Priya Krishnamurthy</strong></td><td style="font-size:0.8rem;color:var(--muted)">PSG Tech</td><td><strong style="color:var(--accent)">9.2</strong></td><td><span class="badge green">3</span></td></tr>
+            <tr><td><strong>Keerthana Devi</strong></td><td style="font-size:0.8rem;color:var(--muted)">Anna Univ.</td><td><strong style="color:var(--accent)">9.1</strong></td><td><span class="badge green">2</span></td></tr>
+            <tr><td><strong>Balamurugan P.</strong></td><td style="font-size:0.8rem;color:var(--muted)">Anna Univ.</td><td><strong style="color:var(--accent)">8.7</strong></td><td><span class="badge green">2</span></td></tr>
+            <tr><td><strong>Aravind Selvam</strong></td><td style="font-size:0.8rem;color:var(--muted)">PSG Tech</td><td><strong style="color:var(--accent)">8.4</strong></td><td><span class="badge green">2</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Alumni Presence Across Colleges</h3>
+      <div id="alumniTable"></div>
+    </div>
+    <div class="card">
+      <h3>Currently Hiring For</h3>
+      <div id="hiringRoles" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;"></div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="page-section" id="sec-profile">
+    <div class="page-header">
+      <h2>My Profile</h2>
+      <p>Your employer account details and company overview</p>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:18px;margin-bottom:20px;">
+        <div style="font-size:3rem;" id="empLogo"></div>
+        <div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;" id="empName">—</div>
+          <div style="font-size:0.85rem;color:var(--muted);" id="empCompany">—</div>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-item"><label>Email</label><p id="empEmail">—</p></div>
+        <div class="info-item"><label>Domain</label><p id="empDomain">—</p></div>
+        <div class="info-item"><label>Headquarters</label><p>Chennai, Tamil Nadu, India</p></div>
+        <div class="info-item"><label>Founded</label><p>1996</p></div>
+        <div class="info-item"><label>Employees Worldwide</label><p>15,000+</p></div>
+        <div class="info-item"><label>Products</label><p>50+ business applications</p></div>
+      </div>
+      <hr class="divider"/>
+      <h3>About Zoho Corporation</h3>
+      <p style="font-size:0.88rem;color:var(--text2);line-height:1.7;margin-bottom:18px;">
+        Zoho Corporation is a Chennai-based global technology company offering a comprehensive suite of 50+ cloud-based business applications — spanning CRM, HR, finance, collaboration, and more — used by over 100 million users in 180+ countries. Zoho is fully bootstrapped, profitable, and one of India's largest software product companies. Through SkillTN, Zoho actively recruits Tamil Nadu engineering talent for software development, product management, and cloud engineering roles.
+      </p>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;">
+        <div class="stat-card"><div class="label">Active TN Alumni</div><div class="value" style="color:var(--accent)">2,847</div></div>
+        <div class="stat-card"><div class="label">Colleges Engaged</div><div class="value">30</div></div>
+        <div class="stat-card"><div class="label">Offers This Year</div><div class="value" style="color:var(--success)">142</div></div>
+        <div class="stat-card"><div class="label">Avg. Package (LPA)</div><div class="value" style="color:var(--gold)">8.4</div></div>
+      </div>
+      <hr class="divider"/>
+      <h3>Roles Hiring</h3>
+      <div id="empRoles" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+    </div>
+  </section>
+
+  <!-- COLLEGES -->
+  <section class="page-section" id="sec-colleges">
+    <div class="page-header">
+      <h2>Browse Colleges</h2>
+      <p>Explore partner colleges and connect with their admin</p>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="collegeSearch" placeholder="Search college name or district…" oninput="filterColleges()"/>
+      <button class="btn" onclick="filterColleges()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Search
+      </button>
+    </div>
+    <div id="collegesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;"></div>
+    <div id="collegeDetailPanel" style="display:none;"></div>
+  </section>
+
+  <!-- VERIFY CERTIFICATE -->
+  <section class="page-section" id="sec-verify">
+    <div class="page-header">
+      <h2>Verify Certificate</h2>
+      <p>Check the authenticity of a SkillTN certificate</p>
+    </div>
+    <div class="card" style="max-width:520px;">
+      <p style="color:var(--muted);font-size:0.88rem;margin-bottom:18px;">Enter a Certificate ID to verify its authenticity.</p>
+      <div style="display:flex;gap:10px;">
+        <input type="text" id="certInput" placeholder="e.g. SKTN-2024-C1-S1" style="flex:1;"/>
+        <button class="btn" onclick="verifyCert()">Verify</button>
+      </div>
+      <div id="verifyResult"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Popup -->
+<div class="popup-overlay hidden" id="popup">
+  <div class="popup-box">
+    <div class="popup-icon" id="popupIcon"></div>
+    <h3 id="popupTitle">Info</h3>
+    <p id="popupMsg"></p>
+    <button class="popup-close" onclick="closePopup()">OK</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+// Restore registered users from localStorage so new sign-ups survive page loads
+(function() {
+  try {
+    const saved = localStorage.getItem('skilltn_registered_users');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        parsed.forEach(function(u) {
+          if (!REGISTERED_USERS.find(function(r) { return r.email === u.email; })) {
+            REGISTERED_USERS.push(u);
+          }
+        });
+      }
+    }
+  } catch(e) { console.warn('Could not load registered users:', e); }
+})();
+</script>
+
+<!-- Apply saved theme before paint -->
+<script>
+(function() {
+  const saved = localStorage.getItem('skilltn_theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+})();
+</script>
+
+<script>
+  const html = document.documentElement;
+  const moonSVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+  const sunSVG  = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+
+  function applyTheme(theme) {
+    html.setAttribute('data-theme', theme);
+    localStorage.setItem('skilltn_theme', theme);
+    const btn = document.getElementById('themeToggle');
+    if (btn) btn.innerHTML = theme === 'dark' ? moonSVG : sunSVG;
+  }
+  function toggleTheme() {
+    applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+  applyTheme(localStorage.getItem('skilltn_theme') || 'light');
+
+  // ── MAIN LOGIC ──
+  let currentEmployer = null;
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const raw = sessionStorage.getItem('currentUser');
+    if (!raw) return window.location.href = 'index.html';
+    currentEmployer = JSON.parse(raw);
+    if (currentEmployer.role !== 'employer') return window.location.href = 'index.html';
+
+    const hc = EMPLOYERS.find(e => e.email === currentEmployer.email);
+    if (hc) currentEmployer = { ...hc, role: 'employer' };
+
+    initSidebar();
+    initDashboard();
+    initProfile();
+    initColleges();
+  });
+
+  function initSidebar() {
+    document.getElementById('sidebarName').textContent   = currentEmployer.name;
+    document.getElementById('sidebarAvatar').textContent = currentEmployer.name[0];
+  }
+
+  function showSection(name, btn) {
+    document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('sec-' + name).classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+
+  function logout() { sessionStorage.clear(); window.location.href = 'index.html'; }
+
+  function initDashboard() {
+    const alumni = currentEmployer.alumniInColleges || {};
+    const totalAlumni = Object.values(alumni).reduce((a,v) => a+v, 0);
+    const roles = currentEmployer.rolesHiring || [];
+
+    document.getElementById('empStats').innerHTML = `
+      <div class="stat-card"><div class="label">Total Alumni</div><div class="value">${totalAlumni}</div></div>
+      <div class="stat-card"><div class="label">Colleges Tracked</div><div class="value">${Object.keys(alumni).length}</div></div>
+      <div class="stat-card"><div class="label">Open Roles</div><div class="value" style="color:var(--accent)">${roles.length}</div></div>
+    `;
+
+    document.getElementById('alumniTable').innerHTML = `<table>
+      <thead><tr><th>College</th><th>District</th><th>Alumni Working Here</th></tr></thead>
+      <tbody>${Object.entries(alumni).map(([colId, count]) => {
+        const col = COLLEGES.find(c => c.id === colId);
+        return `<tr><td>${col?.name||colId}</td><td>${col?.district||'—'}</td><td><strong style="color:var(--accent)">${count}</strong></td></tr>`;
+      }).join('')}</tbody>
+    </table>`;
+
+    document.getElementById('hiringRoles').innerHTML = roles.map(r => `<span class="badge blue">${r}</span>`).join('');
+  }
+
+  function initProfile() {
+    document.getElementById('empLogo').textContent    = currentEmployer.logo || '🏢';
+    document.getElementById('empName').textContent    = currentEmployer.name;
+    document.getElementById('empCompany').textContent = currentEmployer.company;
+    document.getElementById('empEmail').textContent   = currentEmployer.email;
+    document.getElementById('empDomain').textContent  = currentEmployer.domain;
+    document.getElementById('empRoles').innerHTML     = (currentEmployer.rolesHiring||[]).map(r => `<span class="badge blue">${r}</span>`).join('');
+  }
+
+  function initColleges() { renderColleges(COLLEGES); }
+
+  function filterColleges() {
+    const q = document.getElementById('collegeSearch').value.toLowerCase();
+    const filtered = COLLEGES.filter(c => c.name.toLowerCase().includes(q) || c.district.toLowerCase().includes(q));
+    renderColleges(filtered);
+  }
+
+  function renderColleges(list) {
+    const alumni = currentEmployer.alumniInColleges || {};
+    document.getElementById('collegeDetailPanel').style.display = 'none';
+    document.getElementById('collegesGrid').innerHTML = list.map(col => {
+      const count = alumni[col.id] || 0;
+      return `<div class="college-card" onclick="showCollegeDetail('${col.id}')">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+          <h4 style="flex:1;margin-right:8px;">${col.name}</h4>
+          <span style="font-size:0.7rem;font-weight:700;color:var(--gold);white-space:nowrap;">${col.ranking||''}</span>
+        </div>
+        <p style="margin-bottom:6px;">${col.district} District &nbsp;·&nbsp; Est. ${col.estd||'—'}</p>
+        <p style="margin-bottom:4px;font-size:0.8rem;color:var(--success);">Placement: ${col.placed||'—'}% &nbsp;·&nbsp; ${(col.students||0).toLocaleString()} students</p>
+        <p style="margin-top:8px;color:var(--accent);font-weight:600;">${count} alumni at ${currentEmployer.company}</p>
+      </div>`;
+    }).join('') || '<p style="color:var(--muted)">No colleges found.</p>';
+  }
+
+  function showCollegeDetail(colId) {
+    const col = COLLEGES.find(c => c.id === colId);
+    const alumni = (currentEmployer.alumniInColleges||{})[colId] || 0;
+    const students = STUDENTS.filter(s => s.college === colId);
+    const admin = ADMINS.find(a => a.college === colId);
+    const panel = document.getElementById('collegeDetailPanel');
+    panel.style.display = 'block';
+
+    // Top students by CGPA
+    const topStudents = [...students].sort((a,b) => b.cgpa - a.cgpa).slice(0, 5);
+    const studentRows = topStudents.map(s => {
+      const certs = (s.testResults||[]).filter(r => r.passed).length;
+      return `<tr>
+        <td><strong>${s.name}</strong></td>
+        <td>${s.department}</td>
+        <td><strong style="color:var(--accent)">${s.cgpa}</strong></td>
+        <td>${certs} course${certs!==1?'s':''} passed</td>
+        <td><span style="font-size:0.78rem;color:var(--muted)">${(s.interestedRoles||[]).slice(0,2).join(', ')||'—'}</span></td>
+      </tr>`;
+    }).join('');
+
+    panel.innerHTML = `
+      <div class="college-detail">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+          <div>
+            <h3 style="margin-bottom:4px;">${col.name}</h3>
+            <p style="color:var(--muted);font-size:0.85rem;">${col.district} District &nbsp;·&nbsp; Est. ${col.estd||'—'} &nbsp;·&nbsp; @${col.domain}</p>
+          </div>
+          <span class="badge blue">${alumni} alumni at ${currentEmployer.company}</span>
+        </div>
+
+        <div class="info-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+          <div class="info-item"><label>NAAC Ranking</label><p style="font-weight:700;color:var(--accent)">${col.ranking||'—'}</p></div>
+          <div class="info-item"><label>Total Students</label><p>${(col.students||0).toLocaleString()}</p></div>
+          <div class="info-item"><label>Placement Rate</label><p style="color:var(--success);font-weight:700">${col.placed||'—'}%</p></div>
+          <div class="info-item"><label>Admin Contact</label><p style="font-size:0.82rem">${admin?.name||'—'}</p></div>
+        </div>
+
+        ${students.length > 0 ? `
+        <hr class="divider"/>
+        <h3>Students in SkillTN (${students.length})</h3>
+        <div style="overflow-x:auto;margin-bottom:20px;">
+          <table>
+            <thead><tr><th>Name</th><th>Department</th><th>CGPA</th><th>Courses</th><th>Interested Roles</th></tr></thead>
+            <tbody>${studentRows || '<tr><td colspan="5" style="color:var(--muted)">No student data available.</td></tr>'}</tbody>
+          </table>
+        </div>` : ''}
+
+        <hr class="divider"/>
+        <h3>Contact Admin</h3>
+        <p style="color:var(--muted);font-size:0.85rem;margin-bottom:14px;">Reach out to ${admin?.name||'the admin'} at <strong>${admin?.email||'—'}</strong> to initiate engagement:</p>
+        <div class="contact-options">
+          <button class="btn" onclick="sendContactRequest('${colId}','Placement Drive')">Placement Drive</button>
+          <button class="btn secondary" onclick="sendContactRequest('${colId}','Orientation Session')">Orientation Session</button>
+          <button class="btn secondary" onclick="sendContactRequest('${colId}','Company Promotion')">Company Promotion</button>
+          <button class="btn secondary" onclick="sendContactRequest('${colId}','Guest Appearance')">Guest Appearance</button>
+        </div>
+      </div>`;
+    panel.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function sendContactRequest(colId, type) {
+    const col = COLLEGES.find(c => c.id === colId);
+    const admin = ADMINS.find(a => a.college === colId);
+    PLACEMENT_REQUESTS.push({
+      id: 'pr_' + Date.now(),
+      company: currentEmployer.company,
+      colId, type,
+      roles: currentEmployer.rolesHiring,
+      time: new Date().toLocaleString()
+    });
+    showPopup('', 'Request Sent!', `Your "${type}" request has been sent to the admin of ${col?.name}. The admin (${admin?.email || 'admin'}) will be notified and will get back to you.`);
+  }
+
+  function verifyCert() {
+    const input = document.getElementById('certInput').value.trim().toUpperCase();
+    if (!input) return;
+    const result = document.getElementById('verifyResult');
+
+    let found = null, foundStudent = null;
+    for (const s of STUDENTS) {
+      const r = (s.testResults||[]).find(r => r.certId && r.certId.toUpperCase() === input);
+      if (r) { found = r; foundStudent = s; break; }
+    }
+
+    if (found && foundStudent) {
+      const course  = COURSES.find(c => c.id === found.courseId);
+      const college = COLLEGES.find(c => c.id === foundStudent.college);
+      result.innerHTML = `<div class="verify-result valid">
+        <div style="font-size:2rem;margin-bottom:8px;"></div>
+        <h3 style="color:var(--success);margin-bottom:12px;">Certificate Verified</h3>
+        <div style="text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;">
+          <div style="margin-bottom:10px;"><span style="color:var(--muted);font-size:0.7rem;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;">Student Name</span><br/><strong style="font-size:1rem;">${foundStudent.name}</strong></div>
+          <div style="margin-bottom:10px;"><span style="color:var(--muted);font-size:0.7rem;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;">CGPA</span><br/><strong style="color:var(--accent);font-size:1rem;">${foundStudent.cgpa}</strong></div>
+          <div style="margin-bottom:10px;"><span style="color:var(--muted);font-size:0.7rem;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;">Course Completed</span><br/><strong>${course?.title||found.courseId}</strong></div>
+          <div style="margin-bottom:10px;"><span style="color:var(--muted);font-size:0.7rem;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;">College</span><br/><strong>${college?.name||foundStudent.college}</strong></div>
+          <div style="margin-bottom:10px;"><span style="color:var(--muted);font-size:0.7rem;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;">Interested Roles</span><br/><strong>${(foundStudent.interestedRoles||[]).join(', ')||'—'}</strong></div>
+          <div><span style="color:var(--muted);font-size:0.7rem;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;">Score</span><br/><strong style="color:var(--success)">${found.score}/100</strong></div>
+        </div>
+      </div>`;
+    } else {
+      result.innerHTML = `<div class="verify-result invalid">
+        <div style="font-size:2rem;margin-bottom:8px;"></div>
+        <h3 style="color:var(--error);margin-bottom:8px;">Invalid Certificate</h3>
+        <p style="color:var(--muted);font-size:0.88rem;">No certificate found with ID <strong>${input}</strong>. This certificate may be fake or incorrectly entered.</p>
+      </div>`;
+    }
+  }
+
+  function showPopup(icon, title, msg) {
+    document.getElementById('popupIcon').textContent  = icon;
+    document.getElementById('popupTitle').textContent = title;
+    document.getElementById('popupMsg').textContent   = msg;
+    document.getElementById('popup').classList.remove('hidden');
+  }
+  function closePopup() { document.getElementById('popup').classList.add('hidden'); }
+</script>
+<script src="lang.js"></script>
+<script src="cursor.js"></script>
+</body>
+</html>
